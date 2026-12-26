@@ -276,7 +276,7 @@
         <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
         <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。用蓄力武器时僚机也不闲着：母机蓄力期间僚机持续发射普通子弹压制，松开释放时每架僚机同步打出一发缩小版蓄力炮。</p>
         <p><b>护盾</b>：激活一次 +3 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（+3 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
-        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 35° 窄扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。</p>
+        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。</p>
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
         <h3>五、关卡、Boss 与模式</h3>
@@ -920,15 +920,15 @@ function fireFrom(x,y,isOpt){const f=fwd(),l=lat(),a0=baseAng(),lv=weapon==='nor
   else{[-13,13].forEach(off=>pushBullet({x:x+f.x*40+l.x*off,y:y+f.y*40+l.y*off,vx:f.x*1060,vy:f.y*1060,r:7,dmg:7,kind:'bolt',t:0}));}}
 function fireCharge(c){const f=fwd();
   pushBullet({x:player.x+f.x*56,y:player.y+f.y*56,vx:f.x*880,vy:f.y*880,r:24+c*34,dmg:260+760*c,kind:'charge',pierce:true,hitSet:new Set(),t:0});
-  /* shockwave: narrow forward sector only (35 degrees total, half-angle
-     17.5 degrees; right in horizontal stages, up in vertical ones). The
+  /* shockwave: forward sector only (55 degrees total, half-angle
+     27.5 degrees; right in horizontal stages, up in vertical ones). The
      expanding wavefront both erases enemy bullets AND damages enemy
      ships / turrets / the boss it sweeps over in front of the ship (once
      each, harder the fuller the charge); anything outside that narrow
      cone is untouched. Drawing and hit tests both read sw.half, so the
      visible sector always matches the actual clear/damage range */
   shockwaves.push({cx:player.x,cy:player.y,r:30,maxR:175+c*405,t:0,dur:.48+c*.3,cleared:0,hits:0,
-    dmg:(70+280*c)*(1+(powerLv.charge-1)*.15),hitSet:new Set(),ang:baseAng(),half:17.5*Math.PI/180});
+    dmg:(70+280*c)*(1+(powerLv.charge-1)*.15),hitSet:new Set(),ang:baseAng(),half:27.5*Math.PI/180});
   /* every option releases a scaled-down charge cannon in sync. Per-option
      damage carries the usual optDmgMul falloff, and the whole volley
      shares one boss-damage budget (bossLeft, debited in updateBullets):
