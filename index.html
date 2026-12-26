@@ -11,129 +11,186 @@
   html,body{margin:0;padding:0;height:100%;background:#04060f;color:#e8f2ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
   body{background:radial-gradient(1200px 600px at 50% -10%,#1b1040 0%,#04060f 60%)}
   #wrap{position:fixed;inset:0;width:100vw;height:100dvh}
-  #hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:14px;padding:8px 14px;font-size:14px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(2,4,16,.55),transparent)}
+  /* The game frame IS the canvas rectangle (16:9, centred, as large as fits).
+     Every score / status / button lives inside this frame, never outside it;
+     sizes below use container units (cqw/cqh) so the UI scales with the
+     canvas itself, not with the viewport around it. */
+  #stageWrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);overflow:hidden;background:#04060f;
+    container-type:size;box-shadow:0 0 0 1px rgba(120,190,255,.2),0 24px 80px rgba(0,0,0,.65)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+  /* ---- HUD: score / status / buttons, inside the top of the canvas ---- */
+  #hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;
+    gap:2px 10px;padding:7px 12px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(2,4,16,.74),rgba(2,4,16,.4) 72%,transparent)}
   #hud button,#hud input{pointer-events:auto}
-  #hud .lab,#hud .val{text-shadow:0 1px 6px rgba(0,0,0,.9)}
-  #hud .lab{color:#8fb7e8;font-size:11px;letter-spacing:.18em}
-  #hud .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;color:#fff;text-shadow:0 0 12px rgba(80,180,255,.65)}
-  #hud .spacer{flex:1}
-  .iconbtn{min-width:40px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(120,190,255,.45);background:rgba(16,32,64,.72);color:#dff1ff;font-size:14px;cursor:pointer}
+  .stats,.controls{display:flex;align-items:center;min-width:0}
+  .stats{gap:clamp(7px,1.15cqw,15px);flex:1 1 auto}
+  .controls{gap:8px;margin-left:auto;flex:none}
+  .stat{line-height:1.08;white-space:nowrap}
+  #hud .lab{color:#8fb7e8;font-size:clamp(8px,.85cqw,11px);letter-spacing:.16em;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  #hud .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(13px,1.35cqw,18px);color:#fff;text-shadow:0 0 12px rgba(80,180,255,.65),0 1px 6px rgba(0,0,0,.9)}
+  .iconbtn{min-width:40px;min-height:clamp(32px,5.6cqh,40px);padding:5px clamp(7px,.95cqw,12px);border-radius:10px;
+    border:1px solid rgba(120,190,255,.45);background:rgba(16,32,64,.72);color:#dff1ff;
+    font-size:clamp(11px,1.05cqw,14px);white-space:nowrap;cursor:pointer}
   .iconbtn:active{transform:scale(.96)}
-  #volWrap{display:flex;align-items:center;gap:6px;color:#8fb7e8;font-size:12px}
-  #vol{width:84px;accent-color:#ffb03a}
-  #stageWrap{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(1200px 600px at 50% -10%,#1b1040 0%,#04060f 60%);overflow:hidden}
-  /* canvas keeps 16:9 and fills as much of the viewport as fits, centred;
-     backing store is sized to the displayed pixels x DPR in fitCanvas() */
-  canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(180deg,rgba(2,4,16,.25),rgba(2,4,16,.72));z-index:5}
+  #volWrap{display:flex;align-items:center;gap:6px;color:#8fb7e8;font-size:12px;white-space:nowrap}
+  #vol{width:clamp(52px,6.5cqw,84px);accent-color:#ffb03a}
+  /* ---- overlays (title / help / end / pause), inside the canvas ---- */
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:clamp(52px,9cqh,68px) 18px clamp(10px,2.5cqh,20px);
+    background:linear-gradient(180deg,rgba(2,4,16,.25),rgba(2,4,16,.72));z-index:5}
   .overlay[hidden]{display:none}
-  h1{margin:0;font-size:clamp(34px,7vw,76px);letter-spacing:.14em;font-weight:900;background:linear-gradient(180deg,#fff 20%,#9fd8ff 55%,#ff7a3c 110%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(80,160,255,.45))}
-  .subtitle{margin:6px 0 0;color:#bcd9ff;letter-spacing:.42em;font-size:clamp(11px,1.8vw,15px)}
-  .mouseHint{margin:14px 0 0;color:#9fd8ff;font-size:14px;letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-  .shipHero{width:min(520px,72%);margin:10px 0 2px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.75));animation:bob 3.2s ease-in-out infinite}
+  h1{margin:0;font-size:min(clamp(30px,5.4cqw,72px),11.5cqh);letter-spacing:.14em;font-weight:900;
+    background:linear-gradient(180deg,#fff 20%,#9fd8ff 55%,#ff7a3c 110%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 22px rgba(80,160,255,.45))}
+  .subtitle{margin:6px 0 0;color:#bcd9ff;letter-spacing:.34em;font-size:clamp(10px,1.15cqw,15px)}
+  .mouseHint{margin:clamp(7px,2cqh,14px) 0 0;color:#9fd8ff;font-size:clamp(11px,1.05cqw,14px);letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .shipHero{width:min(480px,58cqw,64cqh);margin:8px 0 2px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.75));animation:bob 3.2s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(7px)}}
   @media (prefers-reduced-motion:reduce){.shipHero{animation:none}}
-  .btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
-  .bigbtn{min-height:52px;padding:12px 34px;font-size:19px;font-weight:800;letter-spacing:.2em;border:none;border-radius:12px;cursor:pointer;color:#081226;background:linear-gradient(180deg,#ffe9a8,#ffb03a);box-shadow:0 8px 28px rgba(255,160,50,.45)}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(8px,2.2cqh,16px)}
+  .bigbtn{min-height:clamp(42px,7.4cqh,52px);padding:10px clamp(20px,2.6cqw,34px);font-size:clamp(15px,1.5cqw,19px);
+    font-weight:800;letter-spacing:.2em;border:none;border-radius:12px;cursor:pointer;color:#081226;
+    background:linear-gradient(180deg,#ffe9a8,#ffb03a);box-shadow:0 8px 28px rgba(255,160,50,.45)}
   .bigbtn:active{transform:scale(.97)}
-  .ghostbtn{min-height:52px;padding:12px 24px;font-size:16px;border-radius:12px;cursor:pointer;color:#dff1ff;background:rgba(18,38,76,.8);border:1px solid rgba(120,190,255,.55)}
-  .seg{display:flex;gap:0;margin-top:14px;border:1px solid rgba(120,190,255,.5);border-radius:12px;overflow:hidden}
-  .seg button{min-height:44px;padding:10px 22px;font-size:15px;background:rgba(10,22,48,.85);color:#a9c8ee;border:none;cursor:pointer}
+  .ghostbtn{min-height:clamp(42px,7.4cqh,52px);padding:10px clamp(16px,1.9cqw,24px);font-size:clamp(14px,1.25cqw,16px);
+    border-radius:12px;cursor:pointer;color:#dff1ff;background:rgba(18,38,76,.8);border:1px solid rgba(120,190,255,.55)}
+  .seg{display:flex;gap:0;margin-top:clamp(6px,1.8cqh,14px);border:1px solid rgba(120,190,255,.5);border-radius:12px;overflow:hidden}
+  .seg button{min-height:clamp(36px,6.2cqh,44px);padding:8px clamp(12px,1.8cqw,22px);font-size:clamp(13px,1.15cqw,15px);
+    background:rgba(10,22,48,.85);color:#a9c8ee;border:none;cursor:pointer;white-space:nowrap}
   .seg button.on{background:linear-gradient(180deg,#3d9bff,#1663d8);color:#fff;font-weight:800}
-  .panel{max-width:min(680px,94vw);max-height:76dvh;overflow-y:auto;background:rgba(6,14,34,.88);border:1px solid rgba(120,190,255,.4);border-radius:14px;padding:18px 22px;text-align:left;line-height:1.85;font-size:15px}
+  .panel{max-width:min(680px,94cqw);max-height:calc(100cqh - 168px);overflow-y:auto;background:rgba(6,14,34,.88);
+    border:1px solid rgba(120,190,255,.4);border-radius:14px;padding:16px 20px;text-align:left;line-height:1.8;font-size:clamp(12px,1.15cqw,15px)}
   .panel b{color:#ffd98a}
-  .panel h2{margin:0 0 8px;font-size:20px;letter-spacing:.2em}
+  .panel h2{margin:0 0 6px;font-size:20px;letter-spacing:.2em}
+  .panel h3{margin:16px 0 7px;font-size:16px;letter-spacing:.14em;color:#9fd8ff;
+    border-bottom:1px solid rgba(120,190,255,.35);padding-bottom:4px}
+  .panel h3:first-of-type{margin-top:10px}
+  .panel p{margin:6px 0}
+  .howIntro{background:rgba(24,52,104,.55);border:1px solid rgba(120,190,255,.4);border-radius:10px;padding:9px 12px}
+  table.keys{width:100%;border-collapse:collapse;margin:2px 0 4px}
+  table.keys th,table.keys td{padding:6px 9px;border-bottom:1px solid rgba(120,190,255,.16);vertical-align:top;text-align:left}
+  table.keys th{width:34%;color:#ffd98a;font-weight:700;white-space:nowrap;background:rgba(18,38,76,.45)}
+  table.keys td{color:#dceeff}
+  .hintShort{display:none}
   kbd{background:#16294d;border:1px solid #3d639e;border-bottom-width:3px;border-radius:6px;padding:1px 8px;font-family:inherit;font-size:13px}
-  #powerBar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));width:min(860px,97vw);display:flex;gap:5px;z-index:4;pointer-events:none}
-  .slot{flex:1;padding:7px 2px;text-align:center;border-radius:9px;background:rgba(8,18,42,.8);border:1px solid rgba(120,190,255,.35);color:#7fa8d8;font-size:14px;font-weight:700;letter-spacing:.1em}
-  .slot small{display:block;font-size:9px;letter-spacing:.04em;color:#5d82b3;font-weight:400}
+  /* ---- power bar / touch buttons / boss bar / banner: inside the canvas ---- */
+  #powerBar{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(6px,1.4cqh,10px);
+    width:min(860px,97cqw);display:flex;gap:clamp(3px,.4cqw,5px);z-index:4;pointer-events:none}
+  .slot{flex:1;padding:clamp(4px,1cqh,7px) 2px;text-align:center;border-radius:9px;background:rgba(8,18,42,.8);
+    border:1px solid rgba(120,190,255,.35);color:#7fa8d8;font-size:clamp(10px,1.1cqw,14px);font-weight:700;letter-spacing:.08em;white-space:nowrap}
+  .slot small{display:block;font-size:clamp(7px,.7cqw,9px);letter-spacing:.04em;color:#5d82b3;font-weight:400}
   .slot.lit{background:linear-gradient(180deg,#ffb03a,#ff7a1e);color:#1c0e00;border-color:#ffd98a;box-shadow:0 0 20px rgba(255,160,50,.75)}
   .slot.lit small{color:#5c3400}
   .slot.equipped{border-color:#37f4ff;color:#b6f6ff;box-shadow:inset 0 0 0 1px #37f4ff,0 0 14px rgba(55,244,255,.45)}
   .slot.max{color:#3d639e}
-  #touchBtns{position:absolute;right:12px;bottom:72px;display:none;flex-direction:column;gap:12px;z-index:4}
-  #touchBtns button{width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,210,140,.8);background:rgba(60,30,4,.55);color:#ffe2ae;font-size:16px;font-weight:800}
+  #touchBtns{position:absolute;right:clamp(8px,1.2cqw,14px);bottom:clamp(52px,11cqh,74px);display:none;flex-direction:column;gap:12px;z-index:4}
+  #touchBtns button{width:clamp(54px,10.5cqh,76px);height:clamp(54px,10.5cqh,76px);border-radius:50%;
+    border:2px solid rgba(255,210,140,.8);background:rgba(60,30,4,.55);color:#ffe2ae;font-size:clamp(13px,1.2cqw,16px);font-weight:800}
   #touchBtns button:active{background:rgba(255,150,40,.65)}
   body.touch.playing #touchBtns{display:flex}
   body:not(.playing) #powerBar{display:none}
-  #bossBar{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:min(680px,80%);z-index:4;pointer-events:none}
+  #bossBar{position:absolute;top:clamp(48px,8.8cqh,64px);left:50%;transform:translateX(-50%);width:min(680px,80cqw);z-index:4;pointer-events:none}
   #bossBar[hidden]{display:none}
-  #bossName{text-align:center;font-weight:900;letter-spacing:.34em;color:#ffb3c8;text-shadow:0 0 16px rgba(255,40,90,.8);font-size:15px;margin-bottom:5px}
-  #bossTrack{height:13px;border-radius:7px;background:rgba(40,6,20,.8);border:1px solid rgba(255,110,160,.6);overflow:hidden;position:relative}
+  #bossName{text-align:center;font-weight:900;letter-spacing:.3em;color:#ffb3c8;text-shadow:0 0 16px rgba(255,40,90,.8);
+    font-size:clamp(11px,1.15cqw,15px);margin-bottom:5px;white-space:nowrap}
+  #bossTrack{height:clamp(9px,1.8cqh,13px);border-radius:7px;background:rgba(40,6,20,.8);border:1px solid rgba(255,110,160,.6);overflow:hidden;position:relative}
   #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff2e63,#ff9a3c);transition:width .15s}
-  #banner.bossname{color:#ffd98a;text-shadow:0 0 34px rgba(255,140,40,.95),0 4px 0 rgba(0,0,0,.5);font-size:clamp(24px,4.6vw,52px)}
-  #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;font-size:clamp(28px,5.4vw,60px);font-weight:900;letter-spacing:.26em;color:#fff;text-shadow:0 0 30px rgba(90,180,255,.9),0 4px 0 rgba(0,0,0,.4);text-align:center;padding:0 16px}
+  #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;
+    font-size:min(clamp(26px,4.6cqw,60px),12cqh);font-weight:900;letter-spacing:.24em;color:#fff;
+    text-shadow:0 0 30px rgba(90,180,255,.9),0 4px 0 rgba(0,0,0,.4);text-align:center;padding:64px 16px 40px}
   #banner[hidden]{display:none}
+  #banner.bossname{color:#ffd98a;text-shadow:0 0 34px rgba(255,140,40,.95),0 4px 0 rgba(0,0,0,.5);font-size:min(clamp(22px,4cqw,52px),10cqh)}
   #banner.warn{color:#ff4757;text-shadow:0 0 34px rgba(255,30,60,.95);animation:blink .5s steps(2) infinite}
   @keyframes blink{50%{opacity:.25}}
-  #foot{display:none}
-  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:#04060f;color:#9fd8ff;letter-spacing:.3em;font-size:16px}
+  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:8;background:#04060f;
+    color:#9fd8ff;letter-spacing:.3em;font-size:clamp(13px,1.3cqw,16px)}
   #loading[hidden]{display:none}
-  .finalScore{font-size:clamp(26px,5vw,44px);font-weight:900;color:#ffd98a;text-shadow:0 0 24px rgba(255,170,50,.6)}
-  @media (max-width:640px){
-    .slot{font-size:11px;padding:5px 1px;letter-spacing:0}
-    .slot small{font-size:8px}
-    #hud{gap:9px;font-size:12px}#hud .val{font-size:14px}
-    #vol{width:56px}
-    .panel{font-size:13px;padding:10px 14px;line-height:1.6;max-height:100%;overflow-y:auto}
-    #touchBtns button{width:66px;height:66px}
-    .overlay{padding:6px 10px;justify-content:center}
-    .overlay>*{flex-shrink:0}
-    h1{font-size:22px}
-    .subtitle{font-size:10px;margin-top:2px}
-    .mouseHint{font-size:11px;margin-top:7px}
-    .shipHero{width:15%;margin:0}
-    .mouseHint{display:none}
-    .seg{margin-top:5px}.seg button{min-height:34px;padding:5px 13px;font-size:13px}
-    .btnrow{margin-top:8px;gap:8px}
-    .bigbtn{min-height:44px;padding:8px 22px;font-size:16px}
-    .ghostbtn{min-height:44px;padding:8px 16px;font-size:14px}
-    #foot{display:none}
-  }
-  #ovPause{background:rgba(2,4,16,.66);backdrop-filter:blur(3px);z-index:7}
-  .pausePanel{display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(6,14,34,.92);border:1px solid rgba(120,190,255,.5);border-radius:16px;padding:22px 30px;box-shadow:0 18px 60px rgba(0,0,0,.7)}
-  .pausePanel h2{margin:0 0 4px;font-size:26px;letter-spacing:.34em;color:#fff;text-shadow:0 0 18px rgba(90,180,255,.8)}
-  .pausePanel .pbtn{width:260px;min-height:50px;font-size:17px;font-weight:700;letter-spacing:.14em;border-radius:12px;cursor:pointer;color:#dff1ff;background:rgba(18,38,76,.85);border:1px solid rgba(120,190,255,.55)}
+  .finalScore{font-size:clamp(24px,3.6cqw,44px);font-weight:900;color:#ffd98a;text-shadow:0 0 24px rgba(255,170,50,.6)}
+  #ovPause{background:rgba(2,4,16,.66);backdrop-filter:blur(3px);z-index:7;padding:12px}
+  .pausePanel{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6cqh,10px);
+    background:rgba(6,14,34,.92);border:1px solid rgba(120,190,255,.5);border-radius:16px;
+    padding:clamp(12px,3cqh,22px) clamp(16px,2.4cqw,30px);box-shadow:0 18px 60px rgba(0,0,0,.7);
+    max-height:calc(100cqh - 24px);overflow-y:auto}
+  .pausePanel h2{margin:0 0 4px;font-size:clamp(19px,2cqw,26px);letter-spacing:.34em;color:#fff;text-shadow:0 0 18px rgba(90,180,255,.8)}
+  .pausePanel .pbtn{width:min(260px,74cqw);min-height:clamp(40px,7cqh,50px);font-size:clamp(14px,1.3cqw,17px);font-weight:700;
+    letter-spacing:.14em;border-radius:12px;cursor:pointer;color:#dff1ff;background:rgba(18,38,76,.85);border:1px solid rgba(120,190,255,.55)}
   .pausePanel .pbtn:hover,.pausePanel .pbtn:focus-visible{background:linear-gradient(180deg,#3d9bff,#1663d8);color:#fff;outline:2px solid #ffd98a;outline-offset:2px}
   .pausePanel .pbtn.danger:hover,.pausePanel .pbtn.danger:focus-visible{background:linear-gradient(180deg,#ff7a3c,#d83a16)}
   .pauseVol{display:flex;align-items:center;gap:10px;color:#8fb7e8;font-size:14px;margin-top:2px}
-  .pauseVol input{width:130px;accent-color:#ffb03a}
+  .pauseVol input{width:min(130px,30cqw);accent-color:#ffb03a}
   .pauseHint{margin:2px 0 0;color:#7d9cc4;font-size:12px;letter-spacing:.08em}
-  @media (max-width:640px){.pausePanel{padding:14px 18px;gap:8px}.pausePanel h2{font-size:20px}.pausePanel .pbtn{width:220px;min-height:44px;font-size:15px}}
-  #rotateHint{display:none;position:absolute;left:0;right:0;bottom:max(64px,env(safe-area-inset-bottom,0px));z-index:6;text-align:center;color:#ffd98a;font-size:14px;text-shadow:0 1px 8px #000;pointer-events:none}
+  #rotateHint{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:6;
+    text-align:center;color:#ffd98a;font-size:12px;white-space:nowrap;pointer-events:none;
+    background:rgba(2,4,16,.72);border:1px solid rgba(255,210,140,.45);border-radius:999px;padding:3px 12px}
+  body.playing #rotateHint{bottom:46px} /* above the power bar while playing */
+  #stageWrap:has(#ovHow:not([hidden])) #rotateHint,
+  #stageWrap:has(#ovPause:not([hidden])) #rotateHint,
+  #stageWrap:has(#ovEnd:not([hidden])) #rotateHint{display:none!important}
   @media (max-width:640px) and (orientation:portrait){#rotateHint{display:block}}
-  /* short landscape screens (phones sideways, fullscreen): compact menus */
-  @media (max-height:540px){
-    h1{font-size:32px}.subtitle{font-size:11px;margin-top:2px}
-    .shipHero{width:min(300px,44vw);margin:2px 0 0}
-    .mouseHint{display:none}
-    .seg{margin-top:7px}.seg button{min-height:36px;padding:6px 18px;font-size:14px}
-    .btnrow{margin-top:9px}.bigbtn{min-height:44px;padding:8px 26px;font-size:16px}
-    .ghostbtn{min-height:44px;padding:8px 18px;font-size:14px}
-    .pausePanel{padding:12px 20px;gap:7px;max-height:96dvh;overflow-y:auto}
-    .pausePanel h2{font-size:20px}.pausePanel .pbtn{min-height:42px;font-size:15px}
-    #hud{padding:5px 10px;gap:9px}#hud .val{font-size:14px}
-    #bossBar{top:48px}
+  /* ---- small canvas (portrait phone, narrow window): compact in-canvas UI ---- */
+  @container (max-width:760px){
+    #volWrap{display:none} /* volume slider stays available in the pause menu */
+    #hud{padding:6px 8px;gap:2px 7px}
+    .stats{gap:7px}#hud .lab{font-size:8px;letter-spacing:.08em}#hud .val{font-size:13px}
+    .controls{gap:6px}.iconbtn{min-width:34px;min-height:32px;padding:4px 7px;font-size:11px}
+  }
+  @container (max-width:560px){
+    #hud{padding:5px 6px;gap:2px 5px}
+    .stats{gap:5px;justify-content:space-between}
+    #hud .val{font-size:12px}
+    .controls{gap:5px}
+    #hud .iconbtn{width:32px;min-width:32px;min-height:32px;padding:0;font-size:14px}
+    #banner{font-size:19px;letter-spacing:.1em;padding:48px 10px 34px}
+    #banner.bossname{font-size:17px}
+    .btnTxt{display:none} /* icon-only buttons so everything stays on one row inside the canvas */
+    .overlay{padding:48px 10px 8px}
+    h1{font-size:min(30px,11cqh)}
+    .subtitle{font-size:9px;letter-spacing:.22em;margin-top:2px}
+    .shipHero{width:min(150px,36cqw,40cqh);margin:4px 0 0}
+    .mouseHint{font-size:10.5px;margin-top:5px;white-space:nowrap}
+    .hintFull{display:none}.hintShort{display:inline}
+    table.keys th{width:38%;white-space:normal}
+    .seg{margin-top:5px}.seg button{min-height:32px;padding:5px 10px;font-size:12px}
+    .btnrow{margin-top:7px;gap:8px}
+    .bigbtn{min-height:38px;padding:7px 18px;font-size:14px}
+    .ghostbtn{min-height:38px;padding:7px 14px;font-size:13px}
+    .panel{font-size:12.5px;padding:10px 12px;line-height:1.55;max-height:calc(100cqh - 116px)}
+    .slot{font-size:10px;letter-spacing:0}
+    #bossBar{top:46px;width:88cqw}
+    #touchBtns button{width:54px;height:54px}
+  }
+  /* short canvas (landscape phone): compact menus, still inside the frame */
+  @container (max-height:480px){
+    .overlay{padding-top:50px}
+    .shipHero{width:min(420px,54cqw,46cqh)}
+    .seg button{min-height:32px}
+    .bigbtn,.ghostbtn{min-height:40px}
+    .mouseHint{font-size:11px;margin-top:5px}
+  }
+  @container (max-height:300px){
+    .overlay{padding:42px 8px 26px} /* bottom room so the rotate hint never covers the buttons */
+    h1{font-size:20px}
+    .subtitle{display:none}
+    .shipHero{display:none}
+    .mouseHint{font-size:10px;margin-top:4px}
+    .seg{margin-top:4px}.seg button{min-height:28px;padding:3px 9px;font-size:11px}
+    .btnrow{margin-top:6px;gap:7px}
+    .bigbtn,.ghostbtn{min-height:34px;padding:5px 16px;font-size:13px}
+    .panel{max-height:calc(100cqh - 96px)}
+    .pausePanel{gap:4px;padding:7px 14px}
+    .pausePanel h2{font-size:16px;margin:0}
+    .pausePanel .pbtn{min-height:26px;font-size:12.5px}
+    .pauseVol{font-size:12px;margin:0}
+    .pauseVol .iconbtn{min-height:26px;padding:2px 8px;font-size:12px}
+    .pauseHint{display:none}
+    #rotateHint{font-size:11px;bottom:5px}
   }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="hud">
-    <div><div class="lab">SCORE 分数</div><div class="val" id="hScore">0</div></div>
-    <div><div class="lab" id="hHiLab">HI-SCORE 最高</div><div class="val" id="hHi">0</div></div>
-    <div><div class="lab">STAGE 关卡</div><div class="val" id="hStage">—</div></div>
-    <div id="hTimeWrap" hidden><div class="lab">存活时间</div><div class="val" id="hTime">0:00</div></div>
-    <div><div class="lab">残机</div><div class="val" id="hLives">✦✦✦</div></div>
-    <div><div class="lab">炸弹</div><div class="val" id="hBombs">●●●</div></div>
-    <div><div class="lab">僚机</div><div class="val" id="hOpt">0 / 20</div></div>
-    <div><div class="lab">护盾</div><div class="val" id="hShield">0 / 9</div></div>
-    <div class="spacer"></div>
-    <label id="volWrap">音量 <input type="range" id="vol" min="0" max="100" value="55" aria-label="音量"></label>
-    <button class="iconbtn" id="btnMute" aria-label="静音">🔊 声音</button>
-    <button class="iconbtn" id="btnPause" aria-label="暂停">⏸ 暂停</button>
-    <button class="iconbtn" id="btnFull" aria-label="全屏">⛶ 全屏</button>
-  </div>
 
   <div id="stageWrap">
     <canvas id="cv" width="1280" height="720"></canvas>
@@ -143,6 +200,25 @@
     <div id="touchBtns">
       <button id="tPower">强化</button>
       <button id="tBomb">炸弹</button>
+    </div>
+
+    <div id="hud">
+      <div class="stats">
+        <div class="stat"><div class="lab">分数</div><div class="val" id="hScore">0</div></div>
+        <div class="stat"><div class="lab" id="hHiLab">最高</div><div class="val" id="hHi">0</div></div>
+        <div class="stat"><div class="lab">关卡</div><div class="val" id="hStage">—</div></div>
+        <div class="stat" id="hTimeWrap" hidden><div class="lab">存活时间</div><div class="val" id="hTime">0:00</div></div>
+        <div class="stat"><div class="lab">残机</div><div class="val" id="hLives">✦✦✦</div></div>
+        <div class="stat"><div class="lab">炸弹</div><div class="val" id="hBombs">●●●</div></div>
+        <div class="stat"><div class="lab">僚机</div><div class="val" id="hOpt">0 / 20</div></div>
+        <div class="stat"><div class="lab">护盾</div><div class="val" id="hShield">0 / 9</div></div>
+      </div>
+      <div class="controls">
+        <label id="volWrap">音量 <input type="range" id="vol" min="0" max="100" value="55" aria-label="音量"></label>
+        <button class="iconbtn" id="btnMute" aria-label="静音"><span class="ico">🔊</span><span class="btnTxt"> 声音</span></button>
+        <button class="iconbtn" id="btnPause" aria-label="暂停"><span class="ico">⏸</span><span class="btnTxt"> 暂停</span></button>
+        <button class="iconbtn" id="btnFull" aria-label="全屏"><span class="ico">⛶</span><span class="btnTxt"> 全屏</span></button>
+      </div>
     </div>
 
     <div class="overlay" id="ovTitle">
@@ -159,19 +235,54 @@
         <button class="bigbtn" id="btnStart">开始出击</button>
         <button class="ghostbtn" id="btnHow">操作说明</button>
       </div>
-      <p class="mouseHint">🖱 鼠标移动控制战机 · 左键按住射击 · 右键 / 中键炸弹 · 滚轮强化</p>
+      <p class="mouseHint"><span class="hintFull">🖱 鼠标移动＝战机跟随 · 按住左键＝射击 · 右键 / 中键＝炸弹 · 滚轮＝激活强化</span><span class="hintShort">🖱 移动跟随 · 左键射击 · 右键炸弹 · 滚轮强化</span></p>
     </div>
 
     <div class="overlay" id="ovHow" hidden>
       <div class="panel">
         <h2>操作说明</h2>
-        <div><b>移动</b>：鼠标移动跟随 / <kbd>W A S D</kbd> / 方向键；手机拖动移动并自动射击</div>
-        <div><b>射击</b>：鼠标左键按住 / <kbd>Z</kbd> / <kbd>J</kbd> / <kbd>空格</kbd>；<b>炸弹</b>：右键 / 中键 / <kbd>X</kbd>；<b>强化</b>：滚轮 / <kbd>Shift</kbd> / <kbd>C</kbd></div>
-        <div><b>武器</b>：拾取金色胶囊推进底部强化槽，激活切换武器——<b>散射</b>霰弹、<b>激光</b>持续直线光束、<b>导弹</b>追踪、<b>波浪</b>正弦弹、<b>穿透</b>重炮、<b>蓄力</b>巨炮+冲击波（见下），另有加速 / 僚机 / 护盾。<b>第 2 关起胶囊更慷慨</b>：开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落也更高，攒强化和僚机更快。重复激活同武器升级，最高 Lv3；<b>僚机</b>重复激活可一直加到 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随，母机停下它们也停在轨迹上，永远不会重合到母机身上。<b>强化槽吃满</b>：槽位点亮到最后一格「护盾」后，再吃一颗金色胶囊会自动激活护盾（<b>+3 层</b>，上限 9 层，护盾已满则改给 1000 分），强化槽随即<b>清空、回到第一格重新攒</b>——满格后不会每颗都叠护盾，想再攒护盾得重新吃满一轮。也可以在点亮护盾格时按滚轮手动提前激活，效果一样。<b>护盾每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别指望靠护盾硬闯弹幕。</div>
-        <div><b>蓄力与能量</b>：装备「蓄力」后按住射击键蓄力，战机周围的光圈就是能量进度；松开轰出巨炮，同时释放<b>前方冲击波</b>——清除战机<b>前方扇形范围</b>内的敌人子弹并得分，<b>波前扫到的敌机、炮台和 Boss 也会受伤</b>（每架只吃一次，蓄得越满扇形半径越大、伤害越高，满蓄力一波能清掉一整片小飞机）；<b>身后和两侧的子弹不清、敌机也不打</b>，还得自己躲。能量蓄满变金色显示 MAX，可以捏住约 1 秒再松开，被前方弹幕压住时蓄满一发能清开一条路。</div>
-        <div>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关独立 BGM，Boss 战切换专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压，后期火力全开。敌机编队蛇形、V 字、环绕、俯冲、包抄一波接一波；地形会挤压航道，炮台与障碍可击毁。</div>
-        <div><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和攻击招式逐关升级，最终关四阶段。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>炸弹是原子弹级</b>：白光火球蘑菇云后全屏连环爆炸持续约 3 秒，清弹秒小怪，Boss 大幅扣血并硬直；爆炸期间战机照常移动。战机判定点只有核心小圆，擦弹有奖励分。<kbd>P</kbd> / <kbd>Esc</kbd> 暂停并弹出菜单（继续 / 重新开始 / 操作说明 / 音量 / 返回主菜单），<kbd>M</kbd> 静音。</div>
-        <div><b>无尽模式</b>：主菜单可选。十关主题背景与横纵版轮换，每 75 秒出一只 Boss（10 个 Boss 轮换、逐轮增强），敌机密度、血量和弹幕随存活时间无限递增；顶部显示存活时间与波次，有专属最高分，强化 / 僚机 / 护盾 / 炸弹规则与故事模式一致。打到撑不住为止。</div>
+        <p class="howIntro"><b>推荐用鼠标玩</b>：移动鼠标，战机就跟到哪；按住左键射击，右键放炸弹，滚轮激活强化。下面按鼠标、键盘、手机触摸分别写清楚，最后是强化与规则。面板可上下滚动。</p>
+
+        <h3>一、鼠标控制（推荐）</h3>
+        <table class="keys">
+          <tr><th>移动鼠标</th><td>战机跟随鼠标位置移动，不用按任何键；鼠标停下战机也停下</td></tr>
+          <tr><th>按住左键</th><td>持续射击，松开停火</td></tr>
+          <tr><th>右键 / 中键</th><td>释放炸弹：全屏大爆炸、清除敌弹、秒小怪并重创 Boss（中键就是把滚轮按下去）</td></tr>
+          <tr><th>滚动滚轮</th><td>激活底部强化槽里<b>当前点亮的那一格</b>（向上或向下滚一格都行）；没点亮任何一格时滚轮无效</td></tr>
+          <tr><th>蓄力武器时</th><td>按住左键蓄力，战机周围光圈就是能量进度，蓄满变金色显示 MAX；<b>松开左键</b>发射巨炮并释放前方冲击波。蓄满后可捏住约 1 秒再松，瞄准时机</td></tr>
+        </table>
+
+        <h3>二、键盘键位</h3>
+        <table class="keys">
+          <tr><th><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键</th><td>移动战机（可斜向）。按方向键后改为键盘控制，再动一下鼠标就切回鼠标跟随</td></tr>
+          <tr><th><kbd>Z</kbd> / <kbd>J</kbd> / <kbd>空格</kbd></th><td>射击（按住连射）；蓄力武器时按住蓄力、松开发射</td></tr>
+          <tr><th><kbd>X</kbd> / <kbd>K</kbd></th><td>释放炸弹</td></tr>
+          <tr><th><kbd>Shift</kbd> / <kbd>C</kbd></th><td>激活强化槽当前点亮的那一格（和滚轮作用相同）</td></tr>
+          <tr><th><kbd>P</kbd> / <kbd>Esc</kbd></th><td>暂停 / 继续，弹出暂停菜单（继续 / 重新开始本关 / 操作说明 / 音量 / 返回主菜单）；菜单里用 <kbd>↑</kbd><kbd>↓</kbd> 选择、<kbd>Enter</kbd> 确认</td></tr>
+          <tr><th><kbd>M</kbd></th><td>静音 / 恢复声音（也可以点画面右上角的「声音」按钮，旁边还有音量滑杆、暂停、全屏）</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>主菜单直接开始游戏</td></tr>
+        </table>
+
+        <h3>三、手机触摸</h3>
+        <table class="keys">
+          <tr><th>手指拖动</th><td>战机跟随手指移动（战机在手指上方一点，不被手指挡住），拖动期间<b>自动射击</b>；蓄力武器时按住不放蓄力、松手发射</td></tr>
+          <tr><th>「强化」按钮</th><td>画面右侧按钮，点一下激活强化槽当前点亮的那一格</td></tr>
+          <tr><th>「炸弹」按钮</th><td>画面右侧按钮，点一下释放炸弹</td></tr>
+          <tr><th>横屏</th><td>把手机横过来画面最大；音量在暂停菜单里调</td></tr>
+        </table>
+
+        <h3>四、强化槽、胶囊与武器</h3>
+        <p>击毁敌机、炮台会掉<b>金色胶囊</b>，吃到一颗，底部强化槽就向右点亮一格，顺序固定：<b>加速 → 散射 → 激光 → 导弹 → 波浪 → 穿透 → 蓄力 → 僚机 → 护盾</b>。点亮到想要的那格时立刻激活（滚轮 / <kbd>Shift</kbd> / <kbd>C</kbd> / 触摸「强化」按钮），激活后强化槽清空、重新从第一格攒。想攒到后面的格子就先别激活，继续吃胶囊往右推进。</p>
+        <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
+        <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。</p>
+        <p><b>护盾</b>：激活一次 +3 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（+3 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
+        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方扇形冲击波</b>——清除前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；身后和两侧的敌弹不清、敌机也不打，还得自己躲。</p>
+        <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
+
+        <h3>五、关卡、Boss 与模式</h3>
+        <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。地形会挤压航道，炮台与障碍可击毁；战机判定点只有核心小圆，擦弹有奖励分。</p>
+        <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>炸弹是原子弹级</b>：白光火球蘑菇云后全屏连环爆炸持续约 3 秒，爆炸期间战机照常移动。</p>
+        <p><b>无尽模式</b>：主菜单可选。十关主题与横纵版轮换，每 75 秒出一只 Boss（10 个 Boss 轮换、逐轮增强），敌机密度、血量和弹幕随存活时间无限递增；顶部显示存活时间与波次，有专属最高分，强化 / 僚机 / 护盾 / 炸弹规则与故事模式一致。打到撑不住为止。</p>
       </div>
       <div class="btnrow"><button class="bigbtn" id="btnHowBack">返回</button></div>
     </div>
@@ -199,11 +310,7 @@
     </div>
 
     <div id="loading">素材加载中…</div>
-  </div>
-
-  <div id="rotateHint">📱 把手机横过来，画面更大更好打</div>
-  <div id="foot">
-    <span>🖱 鼠标移动 · 左键射击 · 右键炸弹 · 滚轮强化</span><span>移动 WASD / 方向键</span><span>射击 Z</span><span>强化 Shift</span><span>炸弹 X</span><span>暂停 P</span><span>手机：拖动移动，点「强化 / 炸弹」</span>
+    <div id="rotateHint">📱 把手机横过来，画面更大更好打</div>
   </div>
 </div>
 <script>
@@ -217,7 +324,7 @@ function fitCanvas(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.de
 fitCanvas();requestAnimationFrame(fitCanvas);
 addEventListener('resize',fitCanvas);addEventListener('orientationchange',()=>setTimeout(fitCanvas,60));
 document.addEventListener('fullscreenchange',()=>{setTimeout(fitCanvas,60);
-  document.getElementById('btnFull').textContent=document.fullscreenElement?'⛶ 退出全屏':'⛶ 全屏';});
+  document.getElementById('btnFull').innerHTML=document.fullscreenElement?'<span class="ico">⛶</span><span class="btnTxt"> 退出全屏</span>':'<span class="ico">⛶</span><span class="btnTxt"> 全屏</span>';});
 
 const SPRITES=['ship','ship_v','option','option_v','missile','capsule',
  'fighter','interceptor','drone','gunship','bomber','stealth',
@@ -229,9 +336,17 @@ const IMG={};let loaded=0;
 SPRITES.forEach(n=>{const im=new Image();im.onload=im.onerror=()=>{if(++loaded===SPRITES.length)document.getElementById('loading').hidden=true;};im.src='assets/sprites/'+n+'.webp';IMG[n]=im;});
 
 /* ================= audio: SFX + procedural BGM per theme ================= */
-let AC=null,muted=false,master=null,noiseBuf=null,volume=.55;
+let AC=null,muted=false,master=null,noiseBuf=null,volume=.55,bgmBus=null,bgmGain=null,delayIn=null,delayNode=null;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   master=AC.createGain();master.gain.value=muted?0:volume;master.connect(AC.destination);
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=7;
+  comp.attack.value=.003;comp.release.value=.18;comp.connect(master);
+  bgmGain=AC.createGain();bgmGain.gain.value=.82;bgmGain.connect(comp);bgmBus=bgmGain;
+  delayNode=AC.createDelay(1);delayNode.delayTime.value=.27;
+  const dFilt=AC.createBiquadFilter();dFilt.type='lowpass';dFilt.frequency.value=2600;
+  const dFb=AC.createGain();dFb.gain.value=.34;const dWet=AC.createGain();dWet.gain.value=.15;
+  delayIn=AC.createGain();delayIn.gain.value=.9;delayIn.connect(delayNode);
+  delayNode.connect(dFilt);dFilt.connect(dFb);dFb.connect(delayNode);dFilt.connect(dWet);dWet.connect(bgmGain);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;startBgmScheduler();}catch(e){}}
 function tone(f,dur,type,vol,slide,when){if(!AC||muted)return;const t=when||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
@@ -265,56 +380,152 @@ const SFX={
     noiseHit(1.2,.13,160,'lowpass',t0+2.1);
     noiseHit(.8,.07,130,'lowpass',t0+2.75);}
 };
-/* FM-arcade style procedural tracks: distinct mode / tempo / timbre / drums per theme */
-const MEL=[
- [0,-1,2,-1,4,-1,7,-1, 9,-1,7,4, 2,-1,4,-1, 0,-1,2,-1,4,-1,7,-1, 11,-1,9,7, 4,2,1,-1],
- [7,-1,-1,7,-1,5,-1,4, -1,2,-1,4,-1,-1,1,-1, 7,-1,-1,7,-1,5,-1,4, 9,-1,7,5, 4,-1,2,-1],
- [0,0,-1,3,-1,0,5,-1, 3,-1,0,-1,-2,-1,0,-1, 0,0,-1,3,-1,0,7,-1, 5,3,2,3, 0,-1,-1,-1],
- [4,-1,7,-1,9,-1,7,4, 2,-1,4,-1,7,-1,-1,-1, 4,-1,7,-1,11,-1,9,7, 9,-1,7,4, 2,-1,0,-1],
- [0,-1,-1,0,3,-1,5,-1, 6,-1,5,3, 0,-1,-2,-1, 0,-1,-1,0,3,-1,8,-1, 7,-1,5,3, 5,-1,3,-1]
+/* ================= BGM: passionate, tense arcade-shmup tracks =================
+   Fully procedural WebAudio, no audio files. A 16th-note sequencer drives
+   kick/snare/hats, a galloping/pumping bass line, fast chord arpeggios,
+   chord stabs and a detuned lead (with harmony in the second half of the
+   8-bar loop), glued by a compressor and a dotted-eighth delay.
+   Every one of the 10 stages has its OWN track (tempo, key, mode, melody,
+   chord progression, drum/bass/arp patterns all differ and intensify as
+   the stages progress); the boss fight switches to a faster, tenser
+   dedicated track derived from that stage, and the title screen has its
+   own driving theme. Volume/mute still go through the master gain. */
+const HARM=[0,2,3,5,7,8,11],PHRYG=[0,1,4,5,7,8,10],DORIAN=[0,2,3,5,7,9,10],
+      NATMIN=[0,2,3,5,7,8,10],MELMIN=[0,2,3,5,7,9,11];
+const CHORD={m:[0,3,7],M:[0,4,7],dim:[0,3,6]};
+/* mel: 32 eighth-notes (scale degrees, -1 = rest) over a 4-bar progression */
+const TRACKS=[
+ /* 1 星骸外环 · space */ {bpm:158,root:45,mode:HARM,wave:'square',drum:0,bassPat:0,arpPat:0,inten:2,harm:4,
+   prog:[[0,'m'],[-4,'M'],[3,'M'],[-2,'M']],
+   mel:[7,-1,7,9,11,-1,9,7, 8,-1,7,4,7,-1,-1,-1, 7,-1,7,9,12,-1,11,9, 11,9,7,4,2,-1,4,-1]},
+ /* 2 巨兽体内 · bio */ {bpm:166,root:41,mode:PHRYG,wave:'sawtooth',drum:2,bassPat:2,arpPat:1,inten:2,harm:2,
+   prog:[[0,'M'],[1,'M'],[0,'M'],[6,'dim']],
+   mel:[0,1,4,-1,5,4,1,0, 1,-1,1,4,8,-1,7,5, 4,-1,5,4,1,0,1,-1, 4,5,8,7,5,4,1,-1]},
+ /* 3 机械要塞 · mech */ {bpm:172,root:43,mode:DORIAN,wave:'sawtooth',drum:1,bassPat:3,arpPat:3,inten:3,harm:4,
+   prog:[[0,'m'],[3,'M'],[-2,'M'],[5,'M']],
+   mel:[0,0,7,0,0,10,9,7, 0,0,7,0,12,-1,11,9, 10,9,7,5,4,5,7,-1, 9,7,5,4,2,4,0,-1]},
+ /* 4 冰原极光 · ice */ {bpm:162,root:48,mode:MELMIN,wave:'square',drum:0,bassPat:1,arpPat:0,inten:2,harm:2,leadOct:19,leadVol:.062,
+   prog:[[0,'m'],[-4,'M'],[3,'M'],[-2,'M']],
+   mel:[11,-1,9,7,9,-1,12,11, 9,-1,7,5,7,-1,-1,-1, 12,-1,11,9,11,-1,9,7, 11,9,7,5,4,-1,2,-1]},
+ /* 5 废墟都市 · ruins */ {bpm:168,root:42,mode:NATMIN,wave:'square',drum:2,bassPat:0,arpPat:2,inten:2,harm:2,
+   prog:[[0,'m'],[-4,'M'],[3,'M'],[-2,'M']],
+   mel:[7,-1,-1,7,5,-1,4,2, 4,-1,7,-1,9,-1,7,5, 4,-1,-1,4,2,-1,1,2, 7,-1,9,11,9,7,5,-1]},
+ /* 6 熔岩裂谷 · lava */ {bpm:178,root:44,mode:PHRYG,wave:'sawtooth',drum:3,bassPat:1,arpPat:1,inten:3,harm:2,
+   prog:[[0,'M'],[1,'M'],[-2,'M'],[6,'dim']],
+   mel:[0,0,1,4,0,0,5,4, 1,1,4,5,8,-1,7,5, 0,0,1,4,9,8,7,5, 4,5,7,8,7,5,4,1]},
+ /* 7 血肉巢穴 · bio II */ {bpm:176,root:40,mode:HARM,wave:'sawtooth',drum:1,bassPat:2,arpPat:3,inten:3,harm:2,
+   prog:[[0,'m'],[-4,'M'],[5,'m'],[7,'M']],
+   mel:[4,7,8,7,4,-1,2,4, 7,-1,11,9,8,7,4,2, 4,7,8,11,12,-1,11,8, 9,8,7,4,2,1,2,-1]},
+ /* 8 轨道船坞 · mech II */ {bpm:182,root:45,mode:DORIAN,wave:'square',drum:3,bassPat:3,arpPat:0,inten:3,harm:4,leadOct:22,
+   prog:[[0,'m'],[5,'M'],[-2,'M'],[3,'M']],
+   mel:[7,7,-1,7,10,9,7,5, 4,4,-1,4,7,9,11,-1, 12,11,9,7,10,9,7,5, 7,9,11,12,11,9,7,-1]},
+ /* 9 炼狱熔核 · lava II */ {bpm:186,root:42,mode:PHRYG,wave:'sawtooth',drum:1,bassPat:1,arpPat:1,inten:3,harm:2,
+   prog:[[0,'M'],[6,'dim'],[1,'M'],[0,'M']],
+   mel:[8,-1,7,5,4,5,1,0, 4,-1,5,8,9,-1,8,7, 5,4,1,4,5,7,8,-1, 11,9,8,7,5,4,1,-1]},
+ /* 10 星骸王座 · final */ {bpm:190,root:40,mode:HARM,wave:'sawtooth',drum:3,bassPat:0,arpPat:3,inten:3,harm:4,
+   prog:[[0,'m'],[-4,'M'],[1,'dim'],[7,'M']],
+   mel:[7,-1,7,11,12,-1,11,8, 9,-1,8,7,4,-1,7,-1, 7,-1,7,11,14,-1,12,11, 12,11,8,9,7,4,2,-1]}
 ];
-const MUSIC={
- space:{bpm:152,root:45,mode:[0,2,3,5,7,8,10],wave:'square',bassWave:'triangle',mel:0,drum:1,arp:.5,prog:[0,0,-4,-2]},
- bio:  {bpm:118,root:41,mode:[0,1,3,5,6,8,10],wave:'sawtooth',bassWave:'sine',mel:1,drum:2,arp:.22,prog:[0,0,1,0]},
- mech: {bpm:164,root:43,mode:[0,2,3,5,7,8,11],wave:'sawtooth',bassWave:'square',mel:2,drum:3,arp:.4,prog:[0,0,3,5]},
- lava: {bpm:176,root:44,mode:[0,2,4,5,7,9,10],wave:'square',bassWave:'sawtooth',mel:4,drum:3,arp:.55,prog:[0,5,3,7]},
- ice:  {bpm:126,root:48,mode:[0,2,4,6,7,9,11],wave:'triangle',bassWave:'sine',mel:3,drum:0,arp:.65,prog:[0,-3,5,7]},
- ruins:{bpm:138,root:42,mode:[0,2,3,5,7,9,10],wave:'square',bassWave:'triangle',mel:1,drum:1,arp:.35,prog:[0,-2,3,-4]},
- boss: {bpm:188,root:40,mode:[0,1,3,5,6,8,10],wave:'sawtooth',bassWave:'sawtooth',mel:4,drum:4,arp:.6,prog:[0,0,1,6]}
-};
-let musicTheme='space',bgmStep=0,nextNoteT=0,bgmTimer=null;
-function setMusic(theme){if(musicTheme!==theme){musicTheme=theme;}}
+const TRACK_TITLE={bpm:152,root:45,mode:HARM,wave:'square',drum:0,bassPat:0,arpPat:2,inten:1,harm:4,
+  prog:[[0,'m'],[-4,'M'],[3,'M'],[-2,'M']],
+  mel:[7,-1,-1,9,11,-1,9,-1, 8,-1,7,-1,4,-1,-1,-1, 7,-1,-1,9,12,-1,11,9, 11,-1,9,7,4,-1,2,-1]};
+const BOSS_MEL=[
+ [0,0,1,0,4,0,1,0, 5,4,1,4,8,7,5,4, 0,0,1,0,4,0,6,5, 8,7,5,4,1,4,0,-1],
+ [7,7,8,7,4,7,11,8, 9,8,7,4,2,4,7,-1, 7,7,8,11,12,11,8,9, 11,8,7,4,1,2,0,-1],
+ [0,1,4,5,8,7,5,4, 1,4,5,8,11,9,8,7, 12,11,8,7,5,8,4,1, 5,4,1,0,1,-1,0,-1]];
+let musicKind='title',musicIdx=0,curTrack=TRACK_TITLE,bgmStep=0,nextNoteT=0,bgmTimer=null;
+function bossTrack(idx){const b=TRACKS[idx%10],phryg=idx%2===0;
+  return Object.assign({},b,{boss:true,bpm:Math.min(212,b.bpm+16+(idx===9?6:0)),root:b.root-2,
+    mode:phryg?PHRYG:HARM,prog:phryg?[[0,'M'],[1,'M'],[6,'dim'],[0,'M']]:[[0,'m'],[-4,'M'],[1,'dim'],[7,'M']],
+    mel:BOSS_MEL[idx%3],drum:4,bassPat:1,arpPat:0,wave:'sawtooth',inten:4,leadVol:.085,leadOct:24});}
+function setMusic(kind,idx){idx=idx||0;if(kind===musicKind&&idx===musicIdx)return;
+  musicKind=kind;musicIdx=idx;
+  curTrack=kind==='boss'?bossTrack(idx):kind==='stage'?TRACKS[idx%10]:TRACK_TITLE;
+  bgmStep=0; /* land on the downbeat of the new track */
+  if(AC&&delayNode)delayNode.delayTime.setTargetAtTime(60/curTrack.bpm*.75,AC.currentTime,.05);}
 function midiF(m){return 440*Math.pow(2,(m-69)/12);}
-function drum(kind,t,style){
-  if(kind==='kick'){tone(130,.16,'sine',.5,42,t);}
-  else if(kind==='snare'){noiseHit(.14,.22,1900,'bandpass',t);tone(190,.08,'triangle',.12,120,t);}
-  else if(kind==='hat'){noiseHit(.045,.07,7500,'highpass',t);}
-  else if(kind==='tom'){tone(96,.2,'sine',.3,52,t);}
-}
+function degSemi(mode,deg){return mode[((deg%7)+7)%7]+12*Math.floor(deg/7);}
+function musicTone(midi,dur,type,vol,t,opts){if(!AC||muted)return;opts=opts||{};
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(midiF(midi),t);
+  if(opts.slide!==undefined)o.frequency.exponentialRampToValueAtTime(midiF(opts.slide),t+dur);
+  if(opts.detune)o.detune.value=opts.detune;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);
+  g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  let head=o;
+  if(opts.fc){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=opts.fc;o.connect(f);head=f;}
+  head.connect(g);g.connect(bgmBus);
+  if(opts.delay&&delayIn){const s=AC.createGain();s.gain.value=opts.delay;g.connect(s);s.connect(delayIn);}
+  o.start(t);o.stop(t+dur+.03);}
+function musicNoise(dur,vol,fc,type,t){if(!AC||muted)return;
+  const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+  const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fc;
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(f);f.connect(g);g.connect(bgmBus);s.start(t);s.stop(t+dur+.02);}
+function drum(kind,t,scale){scale=scale||1;
+  if(kind==='kick'){const o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.setValueAtTime(152,t);o.frequency.exponentialRampToValueAtTime(43,t+.13);
+    g.gain.setValueAtTime(.55*scale,t);g.gain.exponentialRampToValueAtTime(.0008,t+.16);
+    o.connect(g);g.connect(bgmBus);o.start(t);o.stop(t+.18);
+    musicNoise(.02,.1*scale,6000,'highpass',t);}
+  else if(kind==='snare'){musicNoise(.13,.2*scale,1900,'bandpass',t);musicTone(57,.07,'triangle',.07*scale,t);}
+  else if(kind==='hat'){musicNoise(.04,.05*scale,8200,'highpass',t);}
+  else if(kind==='openhat'){musicNoise(.22,.055*scale,7800,'highpass',t);}
+  else if(kind==='crash'){musicNoise(.6,.07*scale,6500,'highpass',t);}
+  else if(kind==='tom'){musicTone(scale,.16,'sine',.22,t,{slide:scale-5});}}
+const KICK_PAT=[[0,4,8,12],[0,3,6,8,11,14],[0,6,8,14],[0,2,4,6,8,10,12,14],[0,2,6,8,10,14,15]];
+const ARP_SEQ=[[0,1,2,3,4,5,6,5,4,3,2,1,2,3,4,5],[3,2,1,0,4,3,2,1,5,4,3,2,6,5,4,3],
+               [0,2,4,2,1,3,5,3,2,4,6,4,3,5,4,2],[0,0,3,2,1,1,4,3,2,2,5,4,3,3,6,5]];
+function bassNote(pat,s16){ /* returns semitone offset from chord root, or null for rest */
+  if(pat===0)return s16%4===3?12:0;                                  /* 16th pedal pump */
+  if(pat===1)return s16%4===1?null:(s16===8?7:(s16%4===3?12:0));     /* gallop */
+  if(pat===2){const i=[0,3,6,8,11,14].indexOf(s16);return i<0?null:[0,0,12,7,0,12][i];} /* syncopated */
+  return [0,12,0,12,0,7,0,12,0,12,0,12,10,7,12,0][s16];}             /* octave run */
 function scheduleStep(step,t){
-  const cfg=MUSIC[musicTheme]||MUSIC.space,bar=(step>>3)%4,s8=step%8,s32=step%32;
-  const root=cfg.root+cfg.prog[bar];
-  /* bass: driving 8ths, octave bounce */
-  if(s8%2===0||cfg.drum>=3)tone(midiF(root+(s8===6?12:0)),.16,cfg.bassWave,.20,null,t);
-  /* melody */
-  const deg=MEL[cfg.mel][s32];
-  if(deg>=0){const m=root+24+cfg.mode[deg%7]+12*Math.floor(deg/7);
-    tone(midiF(m),.19,cfg.wave,.085,null,t);
-    tone(midiF(m)*2.001,.1,'sine',.028,null,t);} /* FM-ish shimmer */
-  /* arp sparkle */
-  if(Math.random()<cfg.arp&&s8%2===1){const ad=[0,2,4,7][(step>>1)%4];
-    tone(midiF(root+36+cfg.mode[ad%7]),.09,'square',.032,null,t);}
-  /* drums by style */
-  const st=cfg.drum;
-  if(st===0){if(s8===0||s8===4)drum('kick',t);if(s8%2===0)drum('hat',t);}
-  else if(st===1){if(s8===0||s8===3||s8===4)drum('kick',t);if(s8===2||s8===6)drum('snare',t);if(s8%2===1)drum('hat',t);}
-  else if(st===2){if(s8===0)drum('tom',t);if(s8===5)drum('kick',t);if(s8===7)drum('hat',t);}
-  else if(st===3){if(s8%2===0)drum('kick',t);if(s8===2||s8===6)drum('snare',t);drum('hat',t);}
-  else{if(s8%2===0)drum('kick',t);if(s8===2||s8===6)drum('snare',t);drum('hat',t);if(s8===7)drum('tom',t);}
+  const cfg=curTrack,stepDur=60/cfg.bpm/4,bar=(step>>4)%4,s16=step%16,secondHalf=step>=64;
+  const chord=cfg.prog[bar],chordRoot=cfg.root+chord[0],iv=CHORD[chord[1]];
+  if(step%64===0)drum('crash',t,cfg.inten>=3?1:.6);
+  /* drums */
+  const fill=bar===3&&s16>=12;
+  if(KICK_PAT[cfg.drum].includes(s16)||(cfg.drum===0&&bar===3&&s16===14))drum('kick',t);
+  if(s16===4||s16===12)drum('snare',t);
+  if(cfg.inten>=3&&s16===15&&(bar===1||bar===3))drum('snare',t,.45); /* ghost */
+  if(fill&&s16>12)drum('tom',t,[50,47,43,40][s16-12]);
+  else if(cfg.inten>=2||s16%2===0){
+    if(s16===14&&(cfg.drum===0||cfg.drum===2))drum('openhat',t);
+    else drum('hat',t,s16%2===0?1:.55);}
+  /* bass line + sub */
+  const bo=bassNote(cfg.bassPat,s16);
+  if(bo!==null){const bl=cfg.bassPat===2?stepDur*2.4:stepDur*.95;
+    musicTone(chordRoot+bo,bl,'sawtooth',.125,t,{fc:950});
+    if(s16%2===0||cfg.bassPat===2)musicTone(chordRoot+bo,bl,'sine',.1,t);}
+  /* chord stab / pad */
+  if(s16===0){const dur=cfg.inten===1?stepDur*16:.22,vol=cfg.inten===1?.02:.03;
+    iv.forEach(n=>{musicTone(chordRoot+12+n,dur,'sawtooth',vol,t,{fc:2400,detune:-7});
+                   musicTone(chordRoot+12+n,dur,'sawtooth',vol,t,{fc:2400,detune:7});});}
+  if((cfg.inten>=3&&s16===10)||(cfg.boss&&s16===7))
+    iv.forEach(n=>musicTone(chordRoot+12+n,.16,'sawtooth',.026,t,{fc:2600,detune:5}));
+  /* fast arpeggio over the chord */
+  if(cfg.inten>=2||s16%2===0){const tones=[iv[0],iv[1],iv[2],12,12+iv[1],12+iv[2],24];
+    musicTone(chordRoot+24+tones[ARP_SEQ[cfg.arpPat][s16]],stepDur*1.15,'square',
+      .02+cfg.inten*.004,t,{fc:5200,delay:.35});}
+  /* lead melody (eighth notes), detuned pair + delay; harmony joins later */
+  if(s16%2===0){const deg=cfg.mel[(step>>1)%32];
+    if(deg>=0){const oct=cfg.leadOct||24,vol=cfg.leadVol||.075,dur=stepDur*1.9;
+      const m=cfg.root+oct+degSemi(cfg.mode,deg);
+      musicTone(m,dur,cfg.wave,vol*.62,t,{fc:cfg.wave==='sawtooth'?3400:4200,detune:-6,delay:.5});
+      musicTone(m,dur,cfg.wave,vol*.62,t,{fc:cfg.wave==='sawtooth'?3400:4200,detune:6,delay:.5});
+      if(secondHalf||cfg.boss)
+        musicTone(cfg.root+oct+degSemi(cfg.mode,deg+cfg.harm),dur,cfg.wave,vol*.34,t,{fc:3200,delay:.4});}}
 }
 function startBgmScheduler(){if(bgmTimer)return;nextNoteT=AC.currentTime+.06;
-  bgmTimer=setInterval(()=>{if(!AC)return;const cfg=MUSIC[musicTheme]||MUSIC.space,stepDur=60/cfg.bpm/2;
-    while(nextNoteT<AC.currentTime+.22){if(!muted&&state!=='paused')scheduleStep(bgmStep,nextNoteT);
+  bgmTimer=setInterval(()=>{if(!AC)return;
+    if(state==='paused'){ /* freeze the track; already-scheduled notes fade via the bus */
+      if(bgmGain)bgmGain.gain.setTargetAtTime(0,AC.currentTime,.03);
+      nextNoteT=AC.currentTime+.06;return;}
+    if(bgmGain)bgmGain.gain.setTargetAtTime(.82,AC.currentTime,.05);
+    const stepDur=60/curTrack.bpm/4;
+    while(nextNoteT<AC.currentTime+.22){if(!muted)scheduleStep(bgmStep,nextNoteT);
       bgmStep=(bgmStep+1)%128;nextNoteT+=stepDur;}
     if(nextNoteT<AC.currentTime)nextNoteT=AC.currentTime+.05;},80);}
 function jingle(win){if(!AC)return;const notes=win?[523,659,784,1046,784,1046,1318]:[659,784,1046,1318];
@@ -417,7 +628,7 @@ function refreshPowerBar(){[...powerBar.children].forEach((el,i)=>{const k=POWER
 function fmtTime(t){const m=Math.floor(t/60),s2=Math.floor(t%60);return m+':'+(s2<10?'0':'')+s2;}
 function refreshHUD(){$('hScore').textContent=score.toLocaleString();
   $('hHi').textContent=(mode==='endless'?hiEndless:hiScore).toLocaleString();
-  $('hHiLab').textContent=mode==='endless'?'无尽最高':'HI-SCORE 最高';
+  $('hHiLab').textContent=mode==='endless'?'无尽最高':'最高';
   $('hStage').textContent=state==='title'?'—':(mode==='endless'?'无尽 · 第'+endlessSeg+'波':(stageIdx+1)+' / 10');
   $('hTimeWrap').hidden=!(mode==='endless'&&state!=='title');
   $('hTime').textContent=fmtTime(endlessT);
@@ -447,7 +658,7 @@ function startStage(){enemies=[];pbullets=[];ebullets=[];capsules=[];obstacles=[
   if(capsuleBoost()){const a=frontPoint(280,-150,.5),b=frontPoint(470,150,.5);capsules.push({x:a.x,y:a.y,t:0},{x:b.x,y:b.y,t:1.4});} /* opening supply drop */
   stageT=0;spawnT=.7*ramp().spawn;obsT=2.2*ramp().spawn;phase='intro';phaseT=0;waveCount=0;midBanner=false;
   $('bossBar').hidden=true;newPlayer();mouseActive=false;mouseTarget=null;lastMouse=null;
-  state='playing';document.body.classList.add('playing');setMusic(stage().theme);
+  state='playing';document.body.classList.add('playing');setMusic('stage',stageIdx);
   /* snapshot at stage entry so pause-menu restart restores this exact state */
   stageSnap={score,lives,bombs,nextExtend,powerIdx,weapon,powerLv:{...powerLv}};
   banner(mode==='endless'?('无尽模式 · 第 '+endlessSeg+' 波 · '+(stage().name.split('·')[1]||'').trim()+(stage().vert?'（纵版）':'（横版）'))
@@ -456,7 +667,7 @@ function stageClear(){state='clear';phaseT=0;
   if(mode==='endless'){endlessBossKills++;addScore(8000+endlessSeg*3000);
     banner('BOSS 击破！进入第 '+(endlessSeg+1)+' 波','',2600);jingle(endlessSeg%10===0);}
   else{addScore(8000+stageIdx*3000);banner('STAGE CLEAR!','',2600);jingle(stageIdx>=9);}}
-function gameOver(win){state='over';document.body.classList.remove('playing');
+function gameOver(win){state='over';document.body.classList.remove('playing');setMusic('title',0);
   if(mode==='endless')hiEndless=Math.max(hiEndless,score);else hiScore=Math.max(hiScore,score);
   $('bossBar').hidden=true;$('banner').hidden=true;$('ovPause').hidden=true;
   $('endTitle').textContent=win?'全关制霸！':'战机坠毁';
@@ -544,7 +755,7 @@ function spawnBoss(){const st=stage(),v=st.vert;
   const ticks=[];for(let i=1;i<maxPhase;i++){const p=(100*i/maxPhase).toFixed(1);
     ticks.push('linear-gradient(90deg,transparent calc('+p+'% - 1px),rgba(255,255,255,.8) '+p+'%,transparent calc('+p+'% + 1px))');}
   $('bossTrack').style.backgroundImage=ticks.join(',');
-  banner(bName,'bossname',1900);setMusic('boss');}
+  banner(bName,'bossname',1900);setMusic('boss',stageIdx);}
 
 /* ================= combat ================= */
 function explode(x,y,big,hue,opts){const n=(opts&&opts.count)||(big?80:30);
@@ -799,7 +1010,7 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
     if(spawnT<=0){if(enemies.filter(e=>e.active).length<CAP.enemies)wave();spawnT=interval*(0.75+Math.random()*.4);}
     obsT-=dt;if(obsT<=0){spawnObstacle();obsT=Math.max(1.9,3.4-stageIdx*.12)*ramp().spawn*(0.8+Math.random()*.5);}
     if(!midBanner&&stageProg()>=.5){midBanner=true;banner('敌军编队加强 · 后半程','',1500);}
-    if(stageT>stageLen()){phase='warning';phaseT=0;banner('⚠ WARNING ⚠','warn',0);SFX.alarm();setTimeout(()=>SFX.alarm(),650);setMusic('boss');}}
+    if(stageT>stageLen()){phase='warning';phaseT=0;banner('⚠ WARNING ⚠','warn',0);SFX.alarm();setTimeout(()=>SFX.alarm(),650);setMusic('boss',stageIdx);}}
   else if(phase==='warning'){if(phaseT>3){$('banner').hidden=true;phase='boss';phaseT=0;spawnBoss();}}
   updatePlayer(dt);updateEnemies(dt);updateObstacles(dt);updateBoss(dt);updateBullets(dt);updateCapsules(dt);
   enemies=enemies.filter(e=>!e.dead);
@@ -1415,7 +1626,7 @@ function quitToMenu(){ /* clean reset of the run; hi-scores are kept */
   resetPower();newPlayer();
   $('ovPause').hidden=true;$('ovEnd').hidden=true;$('ovHow').hidden=true;$('ovTitle').hidden=false;
   $('bossBar').hidden=true;$('banner').hidden=true;
-  setMusic('space');refreshHUD();}
+  setMusic('title',0);refreshHUD();}
 function restartFromPause(){
   if(document.activeElement)document.activeElement.blur();
   $('ovPause').hidden=true;
@@ -1425,7 +1636,8 @@ function restartFromPause(){
   Object.keys(powerLv).forEach(k=>powerLv[k]=stageSnap.powerLv[k]);
   refreshPowerBar();startStage();}
 function toggleMute(){muted=!muted;const t=muted?'🔇 静音':'🔊 声音';
-  $('btnMute').textContent=t;$('btnMute2').textContent=t;
+  $('btnMute').innerHTML='<span class="ico">'+(muted?'🔇':'🔊')+'</span><span class="btnTxt"> '+(muted?'静音':'声音')+'</span>';
+  $('btnMute2').textContent=t;
   if(master)master.gain.value=muted?0:volume;}
 $('btnPause').onclick=()=>{audioInit();togglePause();};
 $('btnFull').onclick=()=>{audioInit();
