@@ -740,13 +740,19 @@ function spawnObstacle(){
 /* every stage has its own boss sprite; size grows stage by stage and HP
    steepens late (early stages keep the tuned curve), final boss is biggest */
 const BOSS_W=[400,415,430,450,465,480,500,520,545,580];
+/* Boss HP at normal difficulty, per stage. Sized against real player DPS
+   (a few hundred early with a thin loadout, ~1300+ late with options and
+   missiles) so a boss fight lasts tens of seconds of sustained fire --
+   stage 1 roughly half a minute, the final boss about a minute at full
+   power -- instead of melting faster than the big normal enemies. */
+const BOSS_HP=[16000,19000,23000,27000,32000,38000,45000,53000,62000,78000];
 function spawnBoss(){const st=stage(),v=st.vert;
   const w=BOSS_W[stageIdx]+(mode==='endless'?Math.min(70,(endlessSeg-1)*5):0);
   /* endless: the 10 bosses rotate with the themes and grow stronger every
      segment -- HP keeps climbing past the final-boss level each round */
-  const bi=mode==='endless'?endlessSeg-1:stageIdx,late=Math.max(0,Math.min(bi,9)-5);
-  const hp=Math.round((14500+Math.min(bi,9)*4700+late*late*1800)*DIFF[diff].hp*ramp().boss
-    *(mode==='endless'?(1+.05*bi)*Math.pow(1.18,Math.max(0,bi-9)):1));
+  const bi=mode==='endless'?endlessSeg-1:stageIdx;
+  const hp=Math.round(BOSS_HP[Math.min(bi,9)]*(DIFF[diff].hp/.55)
+    *(mode==='endless'?(1+.06*bi)*Math.pow(1.16,Math.max(0,bi-9)):1));
   const maxPhase=stageIdx===9?4:3;
   boss={type:st.boss,x:v?W/2:W+w*.62,y:v?-w*.62:H/2,w,r:Math.round(w*.29),hp,maxhp:hp,t:0,fireT:1,patT:0,pat:0,
     mode:'enter',modeT:0,phase:1,maxPhase,stun:0,flash:0,vx:0,vy:0,spiralA:0,laserA:0,chargeVx:0,chargeVy:0,dying:0,smokeT:0};
@@ -791,8 +797,13 @@ function damageEnemy(e,d){if(e.dead||!e.active)return;e.hp-=d;e.flash=.07;if(e.h
 function bossCore(){const f=fwd(),off=Math.min(86,boss.w*.15);
   return{x:boss.x-f.x*off,y:boss.y-f.y*off};}
 function bossLaserAngles(){return stageIdx>=6?[boss.laserA-.34,boss.laserA+.34]:[boss.laserA];}
-function damageBoss(d,crit){if(!boss||boss.mode==='enter'||boss.mode==='dying')return;
-  boss.hp-=d*(crit?2.5:1);boss.flash=.06;
+/* capFrac: single-hit damage ceiling as a fraction of max HP, used by the
+   charge cannon / shockwave / nuke so one big hit can only ever take a
+   small slice of the bar (applied after the weak-point crit multiplier) */
+function damageBoss(d,crit,capFrac){if(!boss||boss.mode==='enter'||boss.mode==='dying')return;
+  let dealt=d*(crit?2.5:1);
+  if(capFrac)dealt=Math.min(dealt,boss.maxhp*capFrac);
+  boss.hp-=dealt;boss.flash=.06;
   if(crit&&floaters.length<24)floaters.push({x:bossCore().x,y:bossCore().y-70,txt:'弱点暴击!',t:0});
   $('bossFill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%';
   const frac=Math.max(0,boss.hp/boss.maxhp);
@@ -839,7 +850,7 @@ function useBomb(){if(state!=='playing'||bombs<=0||player.dead)return;bombs--;re
   enemies.forEach(e=>{if(e.active&&e.x>-60&&e.x<W+60&&e.y>-60&&e.y<H+60)damageEnemy(e,99999);});
   obstacles.forEach(o=>{o.hp-=99999;o.flash=.1;});
   if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'){
-    damageBoss(500+boss.maxhp*.05,false);boss.stun=Math.max(boss.stun,stageIdx===9?.9:1.3);
+    damageBoss(boss.maxhp*.06,false,.06);boss.stun=Math.max(boss.stun,stageIdx===9?.9:1.3);
     banner('💥 原子弹 · BOSS 硬直！','bossname',1100);}
   else banner('💥 原子弹全开','bossname',900);
   for(let i=0;i<160&&particles.length<CAP.particles;i++){const a=Math.random()*6.28,sp=120+Math.random()*760;
@@ -898,12 +909,12 @@ function fireFrom(x,y,isOpt){const f=fwd(),l=lat(),a0=baseAng(),lv=weapon==='nor
   else if(weapon==='wave'){const n=isOpt?1:2+lv;
     for(let i=0;i<n;i++){const off=(i-(n-1)/2)*30;
       pushBullet({x:nx+l.x*off,y:ny+l.y*off,vx:f.x*760,vy:f.y*760,r:11,dmg:11*dm,kind:'wave',t:0,ph:i*2.1,amp:54+lv*16});}}
-  else if(weapon==='pierce'){pushBullet({x:nx,y:ny,vx:f.x*1180,vy:f.y*1180,r:13,dmg:(30+lv*10)*dm,kind:'pierce',pierce:true,t:0});
-    if(!isOpt&&lv>=2)[-1,1].forEach(s=>pushBullet({x:nx+l.x*30*s,y:ny+l.y*30*s,vx:f.x*1180,vy:f.y*1180,r:9,dmg:18,kind:'pierce',pierce:true,t:0}));}
+  else if(weapon==='pierce'){pushBullet({x:nx,y:ny,vx:f.x*1180,vy:f.y*1180,r:13,dmg:(30+lv*10)*dm,kind:'pierce',pierce:true,hitSet:new Set(),t:0});
+    if(!isOpt&&lv>=2)[-1,1].forEach(s=>pushBullet({x:nx+l.x*30*s,y:ny+l.y*30*s,vx:f.x*1180,vy:f.y*1180,r:9,dmg:18,kind:'pierce',pierce:true,hitSet:new Set(),t:0}));}
   else if(isOpt){pushBullet({x:nx,y:ny,vx:f.x*1060,vy:f.y*1060,r:7,dmg:13*dm,kind:'bolt',t:0});}
   else{[-13,13].forEach(off=>pushBullet({x:x+f.x*40+l.x*off,y:y+f.y*40+l.y*off,vx:f.x*1060,vy:f.y*1060,r:7,dmg:7,kind:'bolt',t:0}));}}
 function fireCharge(c){const f=fwd();
-  pushBullet({x:player.x+f.x*56,y:player.y+f.y*56,vx:f.x*880,vy:f.y*880,r:24+c*34,dmg:260+760*c,kind:'charge',pierce:true,t:0});
+  pushBullet({x:player.x+f.x*56,y:player.y+f.y*56,vx:f.x*880,vy:f.y*880,r:24+c*34,dmg:260+760*c,kind:'charge',pierce:true,hitSet:new Set(),t:0});
   /* shockwave: forward sector only (~110 degrees, right in horizontal
      stages, up in vertical ones). The expanding wavefront both erases
      enemy bullets AND damages enemy ships / turrets / the boss it sweeps
@@ -988,7 +999,7 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
       if(swept(o.x,o.y,o.r)){sw.hitSet.add(o);sw.hits++;burst(o.x,o.y);SFX.hit();o.hp-=sw.dmg;o.flash=.09;}});
     if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&!sw.hitSet.has(boss)&&swept(boss.x,boss.y,boss.r*.85)){
       sw.hitSet.add(boss);sw.hits++;const c=bossCore();burst(c.x,c.y);SFX.hit();
-      damageBoss(sw.dmg,false);}
+      damageBoss(sw.dmg,false,.02);}
     if(k>=1){if((sw.cleared>=5||sw.hits>=3)&&player&&floaters.length<24)
         floaters.push({x:player.x,y:player.y-64,txt:'冲击波清弹 ×'+sw.cleared+' · 命中敌机 ×'+sw.hits+(sw.cleared?'  +'+(sw.cleared*10):''),t:0});
       return false;}
@@ -1254,16 +1265,21 @@ function updateBullets(dt){const l=lat();
     if(b.kind==='charge'&&particles.length<CAP.particles)
       particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0,life:.34,r:b.r*.5,c:'#ffd98a'});
     if(b.x<-90||b.x>W+90||b.y<-90||b.y>H+90)return false;
-    for(const e of enemies){if(e.dead||!e.active)continue;
+    /* piercing shots (pierce weapon, charge cannon) pass through targets
+       but damage each one only ONCE -- without the hitSet they re-applied
+       full damage every frame while overlapping a big target, which let a
+       single full-charge shot delete a boss outright */
+    for(const e of enemies){if(e.dead||!e.active||(b.hitSet&&b.hitSet.has(e)))continue;
       const rr=e.r*.78+b.r,dx=e.x-b.x,dy=e.y-b.y;
-      if(dx*dx+dy*dy<rr*rr){damageEnemy(e,b.dmg);SFX.hit();
+      if(dx*dx+dy*dy<rr*rr){if(b.hitSet)b.hitSet.add(e);damageEnemy(e,b.dmg);SFX.hit();
         for(let i=0;i<4&&particles.length<CAP.particles;i++)
           particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*280,vy:(Math.random()-.5)*280,t:0,life:.28,r:2.6,c:'#ffe9a8'});
         if(!b.pierce)return false;}}
-    for(const o of obstacles){if(o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<o.r+b.r){
-      o.hp-=b.dmg;o.flash=.07;SFX.hit();if(!b.pierce)return false;}}
-    if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){
-      const c=bossCore();damageBoss(b.dmg,Math.hypot(c.x-b.x,c.y-b.y)<52);
+    for(const o of obstacles){if(o.hp>0&&!(b.hitSet&&b.hitSet.has(o))&&Math.hypot(o.x-b.x,o.y-b.y)<o.r+b.r){
+      if(b.hitSet)b.hitSet.add(o);o.hp-=b.dmg;o.flash=.07;SFX.hit();if(!b.pierce)return false;}}
+    if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&!(b.hitSet&&b.hitSet.has(boss))&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){
+      if(b.hitSet)b.hitSet.add(boss);
+      const c=bossCore();damageBoss(b.dmg,Math.hypot(c.x-b.x,c.y-b.y)<52,b.kind==='charge'?.035:0);
       if(!b.pierce)return false;}
     return true;});
   ebullets=ebullets.filter(b=>{b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
