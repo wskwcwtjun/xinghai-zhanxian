@@ -1563,8 +1563,8 @@ function render(){ctx.save();
   if(player&&!player.dead&&state!=='title'){
     for(let i=0;i<powerLv.option;i++){const p=optionPos(i);
       ctx.save();ctx.shadowColor='rgba(80,190,255,.7)';ctx.shadowBlur=10;
-      if(v)drawSprite(IMG.option_v,p.x,p.y,46,Math.sin(time*5+i)*.05);
-      else drawSprite(IMG.option,p.x,p.y,58,Math.sin(time*5+i)*.05);
+      if(v)drawSprite(IMG.option_v,p.x,p.y,20,Math.sin(time*5+i)*.05);
+      else drawSprite(IMG.option,p.x,p.y,64,Math.sin(time*5+i)*.05);
       ctx.restore();}
     const blink=player.invuln>0&&Math.floor(time*12)%2===0;
     if(!blink){ctx.save();ctx.shadowColor='rgba(80,190,255,.8)';ctx.shadowBlur=22;
