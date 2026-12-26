@@ -276,7 +276,7 @@
         <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
         <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。用蓄力武器时僚机也不闲着：母机蓄力期间僚机持续发射普通子弹压制，松开释放时每架僚机同步打出一发缩小版蓄力炮。</p>
         <p><b>护盾</b>：激活一次 +3 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（+3 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
-        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。</p>
+        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。<b>注意 Boss 的大号蓝色子弹冲击波格挡不了</b>，只能躲开（炸弹可以清掉，护盾也能挡一层）；越靠后的 Boss 蓝弹越多，最终 Boss 发射的全部是蓝弹。小怪和炮台的红色子弹照常可清。</p>
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
         <h3>五、关卡、Boss 与模式</h3>
@@ -770,9 +770,22 @@ function explode(x,y,big,hue,opts){const n=(opts&&opts.count)||(big?80:30);
   particles.push({ring:true,x,y,t:0,life:.45,r:big?170:88,c:hue||'#ffd98a',bomb:!!(opts&&opts.bomb)});
   if(opts&&opts.quiet)return; /* chain explosions: rumble track + shake floor cover sound/shake */
   SFX.boom(big);if(big)shake=Math.max(shake,15);else shake=Math.max(shake,3.5);}
-function eShoot(x,y,ang,spd){if(ebullets.length>=CAP.ebullets)return;
-  const s=spd*DIFF[diff].bspd*ramp().bspd;
-  ebullets.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,r:6,t:0,grazed:false});}
+function eShoot(x,y,ang,spd,big){if(ebullets.length>=CAP.ebullets)return;
+  /* big = Boss heavy blue bullet: much larger hitbox, slightly slower so it
+     stays dodgeable, and immune to the charge shockwave (see update) */
+  const s=spd*DIFF[diff].bspd*ramp().bspd*(big?.8:1);
+  ebullets.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,r:big?13:6,t:0,grazed:false,big:!!big});}
+/* share of Boss bullets that are heavy blue ones, by stage: a sprinkle on
+   stage 1, roughly a third mid-game, most of them late, and the final Boss
+   fires nothing but blue. Blue replaces red bullet-for-bullet (same volley
+   sizes), so total density does not jump -- only clearability drops.
+   Endless mode adds +18% per full 10-boss round on top of the stage share.
+   Minion/turret fire never goes through here and stays red/clearable. */
+const BOSS_BLUE=[.12,.18,.25,.32,.38,.46,.56,.66,.79,1];
+function bossBlueRatio(){let r=BOSS_BLUE[Math.min(stageIdx,9)];
+  if(mode==='endless')r+=Math.floor((endlessSeg-1)/10)*.18;
+  return Math.min(1,r);}
+function bossShoot(x,y,ang,spd){eShoot(x,y,ang,spd,Math.random()<bossBlueRatio());}
 function aimAng(x,y){return Math.atan2(player.y-y,player.x-x);}
 function dropCapsule(x,y){ /* never stack two capsules on one spot: what looks
      like one capsule must always be worth exactly one slot */
@@ -1001,7 +1014,10 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
     const burst=(x,y)=>{for(let i=0;i<6&&particles.length<CAP.particles;i++){const a=Math.random()*6.283,sp=90+Math.random()*260;
       particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.3,r:3,c:'#ffd98a'});}};
     if(ebullets.length){const before=ebullets.length;
-      ebullets=ebullets.filter(b=>{const dx=b.x-sw.cx,dy=b.y-sw.cy,d=Math.hypot(dx,dy);
+      /* heavy blue Boss bullets punch straight through the shockwave --
+         only red bullets are cleared (the nuke still clears everything) */
+      ebullets=ebullets.filter(b=>{if(b.big)return true;
+        const dx=b.x-sw.cx,dy=b.y-sw.cy,d=Math.hypot(dx,dy);
         if(d<=sw.r+8&&dx*fx+dy*fy>=cosHalf*d){
         if(particles.length<CAP.particles)particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,t:0,life:.32,r:3.4,c:'#ffd7f2'});
         return false;}return true;});
@@ -1253,23 +1269,23 @@ function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anc
   if(boss.fireT<=0&&!player.dead&&boss.mode!=='chargeTele'){
     const c=bossCore(),a=aimAng(c.x,c.y),pat=cycle[boss.pat];
     if(boss.mode==='laser'||pat==='laser'){const n=stageIdx>=6?2:1;
-      for(let i=-n;i<=n;i++)eShoot(c.x,c.y,a+i*.18,330+stageIdx*6);boss.fireT=.8*rate;}
+      for(let i=-n;i<=n;i++)bossShoot(c.x,c.y,a+i*.18,330+stageIdx*6);boss.fireT=.8*rate;}
     else if(pat==='spiral'){boss.spiralA+=.42+stageIdx*.014;
       const arms=(boss.phase>=3?4:3)+(stageIdx>=7?1:0)+(boss.phase>=4?1:0);
-      for(let i=0;i<arms;i++)eShoot(c.x,c.y,boss.spiralA+i/arms*6.283,215+stageIdx*4);
+      for(let i=0;i<arms;i++)bossShoot(c.x,c.y,boss.spiralA+i/arms*6.283,215+stageIdx*4);
       boss.fireT=.13*rate;}
     else if(pat==='ring'){const n=18+boss.phase*4+stageIdx;
       for(let i=0;i<n;i++){const aa=i/n*6.283+boss.t*.4;
-        if(Math.abs(((aa-a+Math.PI*3)%6.283)-Math.PI)<.3)continue;eShoot(c.x,c.y,aa,192+stageIdx*3);}
+        if(Math.abs(((aa-a+Math.PI*3)%6.283)-Math.PI)<.3)continue;bossShoot(c.x,c.y,aa,192+stageIdx*3);}
       boss.fireT=1.25*rate;}
     else if(pat==='barrage'){const n=11+stageIdx,gap=Math.floor(Math.random()*n);
       for(let i=0;i<n;i++){if(Math.abs(i-gap)<=1)continue;
-        eShoot(c.x,c.y,a+(i-(n-1)/2)*.105,238+stageIdx*4);}
+        bossShoot(c.x,c.y,a+(i-(n-1)/2)*.105,238+stageIdx*4);}
       boss.fireT=1.05*rate;}
     else if(pat==='summon'){const n=3+Math.floor(stageIdx/3);
-      for(let i=-n;i<=n;i++)eShoot(c.x,c.y,a+i*.15,285+stageIdx*5);boss.fireT=1.05*rate;}
+      for(let i=-n;i<=n;i++)bossShoot(c.x,c.y,a+i*.15,285+stageIdx*5);boss.fireT=1.05*rate;}
     else{const n=3+boss.phase+Math.floor(stageIdx/3);
-      for(let i=0;i<n;i++)eShoot(c.x,c.y,a+(i-(n-1)/2)*.11,355+stageIdx*8);
+      for(let i=0;i<n;i++)bossShoot(c.x,c.y,a+(i-(n-1)/2)*.11,355+stageIdx*8);
       boss.fireT=.62*rate;}}
   if(!player.dead&&Math.hypot(boss.x-player.x,boss.y-player.y)<boss.r*.7+player.r)playerHit('bossBody');}
 function updateBullets(dt){const l=lat();
@@ -1539,9 +1555,19 @@ function render(){ctx.save();
     ctx.restore();});
   ebullets.forEach(b=>{ctx.save();ctx.globalCompositeOperation='lighter';
     const pu=1+Math.sin(time*14+b.x*.05)*.18;
-    const gr=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,15*pu);
-    gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,'#ff9ad5');gr.addColorStop(1,'rgba(255,30,110,0)');
-    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,15*pu,0,6.29);ctx.fill();ctx.restore();});
+    if(b.big){/* heavy blue Boss bullet: ~2x the red one's size, bright blue
+       core with a hard rim at the true hitbox radius so it reads as solid */
+      const R=31*pu,gr=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,R);
+      gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#cdeeff');
+      gr.addColorStop(.55,'#2e9bff');gr.addColorStop(1,'rgba(30,110,255,0)');
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.29);ctx.fill();
+      ctx.strokeStyle='rgba(170,228,255,.95)';ctx.lineWidth=2.6;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.stroke();
+      ctx.fillStyle='#eaf7ff';ctx.beginPath();ctx.arc(b.x,b.y,4.6,0,6.29);ctx.fill();}
+    else{const gr=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,15*pu);
+      gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,'#ff9ad5');gr.addColorStop(1,'rgba(255,30,110,0)');
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,15*pu,0,6.29);ctx.fill();}
+    ctx.restore();});
   shockwaves.forEach(sw=>{const k=Math.min(1,sw.t/sw.dur),a=1-k;
     ctx.save();ctx.globalCompositeOperation='lighter';
     const gr=ctx.createRadialGradient(sw.cx,sw.cy,sw.r*.55,sw.cx,sw.cy,sw.r);
