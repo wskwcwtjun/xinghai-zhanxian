@@ -274,7 +274,7 @@
         <h3>四、强化槽、胶囊与武器</h3>
         <p>击毁敌机、炮台会掉<b>金色胶囊</b>，吃到一颗，底部强化槽就向右点亮一格，顺序固定：<b>加速 → 散射 → 激光 → 导弹 → 波浪 → 穿透 → 蓄力 → 僚机 → 护盾</b>。点亮到想要的那格时立刻激活（滚轮 / <kbd>Shift</kbd> / <kbd>C</kbd> / 触摸「强化」按钮），激活后强化槽清空、重新从第一格攒。想攒到后面的格子就先别激活，继续吃胶囊往右推进。</p>
         <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
-        <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。</p>
+        <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。用蓄力武器时僚机也不闲着：母机蓄力期间僚机持续发射普通子弹压制，松开释放时每架僚机同步打出一发缩小版蓄力炮。</p>
         <p><b>护盾</b>：激活一次 +3 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（+3 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
         <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方扇形冲击波</b>——清除前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；身后和两侧的敌弹不清、敌机也不打，还得自己躲。</p>
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
@@ -800,9 +800,13 @@ function bossLaserAngles(){return stageIdx>=6?[boss.laserA-.34,boss.laserA+.34]:
 /* capFrac: single-hit damage ceiling as a fraction of max HP, used by the
    charge cannon / shockwave / nuke so one big hit can only ever take a
    small slice of the bar (applied after the weak-point crit multiplier) */
-function damageBoss(d,crit,capFrac){if(!boss||boss.mode==='enter'||boss.mode==='dying')return;
+function damageBoss(d,crit,capFrac){if(!boss||boss.mode==='enter'||boss.mode==='dying')return 0;
   let dealt=d*(crit?2.5:1);
-  if(capFrac)dealt=Math.min(dealt,boss.maxhp*capFrac);
+  /* capFrac 0 is a real cap (an exhausted shared volley budget), so test
+     for null/undefined rather than truthiness; uncapped callers pass
+     undefined. Returns the damage actually dealt so a shared budget can
+     be debited by exactly what landed. */
+  if(capFrac!=null)dealt=Math.min(dealt,boss.maxhp*capFrac);
   boss.hp-=dealt;boss.flash=.06;
   if(crit&&floaters.length<24)floaters.push({x:bossCore().x,y:bossCore().y-70,txt:'弱点暴击!',t:0});
   $('bossFill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%';
@@ -815,7 +819,8 @@ function damageBoss(d,crit,capFrac){if(!boss||boss.mode==='enter'||boss.mode==='
     for(let i=0;i<5;i++)boomQueue.push({t:.1+i*.12,x:boss.x+(Math.random()-.5)*260,y:boss.y+(Math.random()-.5)*200,big:false});}
   if(boss.hp<=0&&boss.mode!=='dying'){boss.mode='dying';boss.dying=2.3;SFX.phase();
     addScore(30000+stageIdx*15000+(mode==='endless'?endlessSeg*6000:0),boss.x,boss.y);
-    ebullets.forEach(b=>addScore(10));ebullets=[];}}
+    ebullets.forEach(b=>addScore(10));ebullets=[];}
+  return dealt;}
 function playerHit(contact){
   /* No post-block invulnerability: each shield layer cancels exactly one
      hit, and the next hit immediately consumes the next layer (or kills).
@@ -922,6 +927,15 @@ function fireCharge(c){const f=fwd();
      anything behind or beside the ship is untouched */
   shockwaves.push({cx:player.x,cy:player.y,r:30,maxR:175+c*405,t:0,dur:.48+c*.3,cleared:0,hits:0,
     dmg:(70+280*c)*(1+(powerLv.charge-1)*.15),hitSet:new Set(),ang:baseAng(),half:.96});
+  /* every option releases a scaled-down charge cannon in sync. Per-option
+     damage carries the usual optDmgMul falloff, and the whole volley
+     shares one boss-damage budget (bossLeft, debited in updateBullets):
+     20 options firing at once can never take more than 1.8% of the
+     boss's max HP between them, on top of the mothership's own 3.5% cap */
+  if(powerLv.option>0){const volley={bossLeft:.018},dm=optDmgMul();
+    for(let i=0;i<powerLv.option;i++){const p=optionPos(i);
+      pushBullet({x:p.x+f.x*40,y:p.y+f.y*40,vx:f.x*880,vy:f.y*880,r:11+c*15,
+        dmg:(60+180*c)*dm,kind:'charge',pierce:true,hitSet:new Set(),t:0,volley});}}
   shake=Math.max(shake,10+c*10);SFX.chargeShot();SFX.shockwave(c);}
 /* ================= options （僚机）: Gradius/Salamander trail following =================
    The ship's path is recorded by DISTANCE travelled, not by frames, and each
@@ -1062,7 +1076,14 @@ function updatePlayer(dt){
   if(weapon==='laser'){
     if(firing){fireLaser(dt);if(Math.random()<.5)SFX.laser();player.charge=0;}
   }else if(weapon==='charge'){
-    if(firing){const was=player.charge;player.charge=Math.min(1,player.charge+dt/(1.05-powerLv.charge*.14));
+    if(firing){
+      /* the mothership is busy charging, but the options keep up normal
+         suppression fire at the normal weapon's rate (fireFrom's option
+         branch: plain bolts with the optDmgMul falloff) */
+      if(powerLv.option>0&&player.fireT<=0){player.fireT=.092;
+        for(let i=0;i<powerLv.option;i++){const p=optionPos(i);fireFrom(p.x,p.y,true);}
+        SFX.shoot();}
+      const was=player.charge;player.charge=Math.min(1,player.charge+dt/(1.05-powerLv.charge*.14));
       if(player.charge>=1&&was<1){SFX.chargeFull();player.chargeHold=0;}
       /* full charge can be held briefly so the player can time the shockwave */
       if(player.charge>=1){player.chargeHold+=dt;
@@ -1279,7 +1300,11 @@ function updateBullets(dt){const l=lat();
       if(b.hitSet)b.hitSet.add(o);o.hp-=b.dmg;o.flash=.07;SFX.hit();if(!b.pierce)return false;}}
     if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&!(b.hitSet&&b.hitSet.has(boss))&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){
       if(b.hitSet)b.hitSet.add(boss);
-      const c=bossCore();damageBoss(b.dmg,Math.hypot(c.x-b.x,c.y-b.y)<52,b.kind==='charge'?.035:0);
+      const c=bossCore(),crit=Math.hypot(c.x-b.x,c.y-b.y)<52;
+      if(b.volley){/* option charge volley: debit the shared boss budget */
+        const dealt=damageBoss(b.dmg,crit,b.volley.bossLeft);
+        b.volley.bossLeft=Math.max(0,b.volley.bossLeft-dealt/boss.maxhp);}
+      else damageBoss(b.dmg,crit,b.kind==='charge'?.035:undefined);
       if(!b.pierce)return false;}
     return true;});
   ebullets=ebullets.filter(b=>{b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
