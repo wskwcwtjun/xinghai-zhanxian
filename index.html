@@ -317,7 +317,7 @@
         <p>击毁敌机、炮台会掉<b>金色胶囊</b>，吃到一颗，底部强化槽就向右点亮一格，顺序固定：<b>加速 → 散射 → 激光 → 导弹 → 波浪 → 穿透 → 蓄力 → 僚机 → 护盾</b>。点亮到想要的那格时立刻激活（滚轮 / <kbd>Shift</kbd> / <kbd>C</kbd> / 触摸「强化」按钮），激活后强化槽清空、重新从第一格攒。想攒到后面的格子就先别激活，继续吃胶囊往右推进。</p>
         <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
         <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。用蓄力武器时僚机也不闲着：母机蓄力期间僚机持续发射普通子弹压制，松开释放时每架僚机同步打出一发缩小版蓄力炮。</p>
-        <p><b>护盾</b>：激活一次 +3 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（+3 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
+        <p><b>护盾</b>：激活一次只 +1 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（同样只 +1 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
         <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。<b>注意 Boss 的大号蓝色子弹冲击波格挡不了</b>，只能躲开（炸弹可以清掉，护盾也能挡一层）；越靠后的 Boss 蓝弹越多，最终 Boss 发射的全部是蓝弹。小怪和炮台的红色子弹照常可清。</p>
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
@@ -645,7 +645,7 @@ const POWER=[{k:'speed',n:'加速',s:'SPEED'},{k:'spread',n:'散射',s:'SPREAD'}
  {k:'missile',n:'导弹',s:'MISSILE'},{k:'wave',n:'波浪',s:'WAVE'},{k:'pierce',n:'穿透',s:'PIERCE'},
  {k:'charge',n:'蓄力',s:'CHARGE'},{k:'option',n:'僚机',s:'OPTION'},{k:'shield',n:'护盾',s:'SHIELD'}];
 const WEAPONS=['spread','laser','wave','pierce','charge'];
-const SHIELD_MAX=9; /* shield layer cap; eating past a full bar auto-activates shield (+3) and resets the bar to the start */
+const SHIELD_MAX=9; /* shield layer cap; eating past a full bar auto-activates shield (+1) and resets the bar to the start */
 const CAP={enemies:46,ebullets:470,pbullets:720,particles:760};
 
 let state='title',stageIdx=0,score=0,hiScore=0,lives=3,bombs=3,nextExtend=80000;
@@ -1042,10 +1042,10 @@ function activatePower(){if(state!=='playing'||powerIdx<0)return;const k=POWER[p
   else if(k==='missile'){if(powerLv.missile>=3)ok=false;else powerLv.missile++;}
   else if(k==='option'){if(powerLv.option>=OPT_MAX)ok=false;else{powerLv.option++;computeOptions();}}
   else if(k==='shield'){if(powerLv.shield>=SHIELD_MAX)ok=false;
-    else powerLv.shield=Math.min(SHIELD_MAX,powerLv.shield+3);}
+    else powerLv.shield=Math.min(SHIELD_MAX,powerLv.shield+1);}
   else{if(powerLv[k]>=3&&weapon===k)ok=false;else{powerLv[k]=Math.min(3,powerLv[k]+1);weapon=k;}}
   if(!ok){banner(POWER[powerIdx].n+' 已满级','',800);return;}
-  banner(k==='charge'?'蓄力：按住蓄力 · 松开巨炮+前方冲击波清弹伤敌！':k==='option'?'僚机 +1（共 '+powerLv.option+' / '+OPT_MAX+'）沿轨迹跟随！':k==='shield'?'护盾 +3（共 '+powerLv.shield+' / '+SHIELD_MAX+' 层 · 每层挡一次，无无敌）！':'强化：'+POWER[powerIdx].n+(WEAPONS.includes(k)?' Lv'+powerLv[k]:'')+'！','',k==='charge'?1700:900);SFX.power();
+  banner(k==='charge'?'蓄力：按住蓄力 · 松开巨炮+前方冲击波清弹伤敌！':k==='option'?'僚机 +1（共 '+powerLv.option+' / '+OPT_MAX+'）沿轨迹跟随！':k==='shield'?'护盾 +1（共 '+powerLv.shield+' / '+SHIELD_MAX+' 层 · 每层挡一次，无无敌）！':'强化：'+POWER[powerIdx].n+(WEAPONS.includes(k)?' Lv'+powerLv[k]:'')+'！','',k==='charge'?1700:900);SFX.power();
   powerIdx=-1;refreshPowerBar();
   for(let i=0;i<30&&particles.length<CAP.particles;i++){const a=i/30*6.28;
     particles.push({x:player.x,y:player.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,t:0,life:.5,r:3,c:'#ffd98a'});}}
@@ -1497,7 +1497,7 @@ function updateCapsules(dt){const f=fwd();
       if(d<magnet){c.x+=(player.x-c.x)*dt*5;c.y+=(player.y-c.y)*dt*5;}
       if(d<54){SFX.capsule();addScore(200);
         if(powerIdx>=POWER.length-1){ /* bar full (shield lit): one more capsule auto-activates shield, bar resets to the first slot */
-          const gain=Math.min(3,SHIELD_MAX-powerLv.shield);
+          const gain=Math.min(1,SHIELD_MAX-powerLv.shield);
           if(gain>0){powerLv.shield+=gain;SFX.power();
             floaters.push({x:player.x,y:player.y-72,txt:'护盾 +'+gain+'（共 '+powerLv.shield+' / '+SHIELD_MAX+' 层）· 强化槽回到第一格',t:0});
             for(let i=0;i<22&&particles.length<CAP.particles;i++){const a=i/22*6.28;
