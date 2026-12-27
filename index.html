@@ -85,11 +85,42 @@
   .slot.lit small{color:#5c3400}
   .slot.equipped{border-color:#37f4ff;color:#b6f6ff;box-shadow:inset 0 0 0 1px #37f4ff,0 0 14px rgba(55,244,255,.45)}
   .slot.max{color:#3d639e}
-  #touchBtns{position:absolute;right:clamp(8px,1.2cqw,14px);bottom:clamp(52px,11cqh,74px);display:none;flex-direction:column;gap:12px;z-index:4}
-  #touchBtns button{width:clamp(54px,10.5cqh,76px);height:clamp(54px,10.5cqh,76px);border-radius:50%;
-    border:2px solid rgba(255,210,140,.8);background:rgba(60,30,4,.55);color:#ffe2ae;font-size:clamp(13px,1.2cqw,16px);font-weight:800}
+  /* ---- virtual joystick (touch): idle base bottom-left inside the canvas,
+         floats to wherever the left thumb lands on the left half ---- */
+  #joyBase{position:absolute;left:clamp(14px,2.5cqw,30px);bottom:clamp(48px,13cqh,72px);
+    width:clamp(84px,32cqh,124px);height:clamp(84px,32cqh,124px);border-radius:50%;z-index:4;
+    display:none;pointer-events:none;touch-action:none;
+    border:2px solid rgba(140,210,255,.45);
+    background:radial-gradient(circle,rgba(20,50,100,.14) 0 52%,rgba(20,50,100,.34) 78%,rgba(10,26,58,.42) 100%);
+    box-shadow:inset 0 0 24px rgba(80,180,255,.18),0 4px 18px rgba(0,0,0,.35)}
+  #joyBase::before{content:"";position:absolute;inset:17%;border-radius:50%;
+    border:1.5px dashed rgba(140,210,255,.35)}
+  #joyBase::after{content:"移动";position:absolute;left:50%;bottom:7%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(170,220,255,.65);white-space:nowrap}
+  #joyBase.floating{bottom:auto;transform:translate(-50%,-50%)}
+  #joyBase.active{border-color:rgba(160,225,255,.85);box-shadow:inset 0 0 28px rgba(80,180,255,.32),0 4px 18px rgba(0,0,0,.4)}
+  #joyKnob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 36% 30%,rgba(220,242,255,.92),rgba(110,180,240,.72) 55%,rgba(40,100,190,.78));
+    border:2px solid rgba(210,240,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 -4px 10px rgba(10,40,90,.45)}
+  #joyBase:not(.active) #joyKnob{transition:transform .16s ease-out} /* knob springs back to centre on release */
+  #joyBase.full #joyKnob{background:radial-gradient(circle at 36% 30%,#fff3d6,rgba(255,176,58,.9) 55%,rgba(230,110,20,.9));
+    border-color:#ffe2ae}
+  body.touch.playing #joyBase{display:block}
+  /* ---- right-hand touch buttons: big fire/charge under the thumb ---- */
+  #touchBtns{position:absolute;right:clamp(8px,1.4cqw,16px);bottom:clamp(48px,13cqh,72px);
+    width:clamp(118px,42cqh,168px);height:clamp(118px,42cqh,168px);display:none;z-index:4}
+  #touchBtns button{position:absolute;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;
+    border:2px solid rgba(255,210,140,.8);background:rgba(60,30,4,.5);color:#ffe2ae;
+    font-size:clamp(13px,1.2cqw,16px);font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8)}
   #touchBtns button:active{background:rgba(255,150,40,.65)}
-  body.touch.playing #touchBtns{display:flex}
+  #tFire{right:0;bottom:0;width:55%;height:55%;font-size:clamp(16px,1.6cqw,21px);
+    border-color:rgba(255,190,110,.95);background:radial-gradient(circle at 38% 30%,rgba(255,150,50,.55),rgba(150,50,8,.55) 72%)}
+  #tFire.held{background:radial-gradient(circle at 38% 30%,rgba(255,205,110,.9),rgba(255,120,25,.85) 75%);
+    color:#fff;transform:scale(.95)}
+  #tBomb{left:0;bottom:13%;width:39%;height:39%}
+  #tPower{right:7%;top:0;width:39%;height:39%}
+  body.touch.playing #touchBtns{display:block}
   body:not(.playing) #powerBar{display:none}
   #bossBar{position:absolute;top:clamp(48px,8.8cqh,64px);left:50%;transform:translateX(-50%);width:min(680px,80cqw);z-index:4;pointer-events:none}
   #bossBar[hidden]{display:none}
@@ -99,7 +130,7 @@
   #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff2e63,#ff9a3c);transition:width .15s}
   #bossFill.revived{background:linear-gradient(90deg,#b02eff,#ff2e63,#ffb03a)}
   #bossName.revived{color:#e9b6ff;text-shadow:0 0 18px rgba(176,46,255,.95)}
-  body.ending #hud,body.ending #bossBar,body.ending #powerBar,body.ending #touchBtns,body.ending #rotateHint{display:none!important}
+  body.ending #hud,body.ending #bossBar,body.ending #powerBar,body.ending #touchBtns,body.ending #joyBase,body.ending #rotateHint{display:none!important}
   #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;
     font-size:min(clamp(26px,4.6cqw,60px),12cqh);font-weight:900;letter-spacing:.24em;color:#fff;
     text-shadow:0 0 30px rgba(90,180,255,.9),0 4px 0 rgba(0,0,0,.4);text-align:center;padding:64px 16px 40px}
@@ -127,7 +158,7 @@
   #rotateHint{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:6;
     text-align:center;color:#ffd98a;font-size:12px;white-space:nowrap;pointer-events:none;
     background:rgba(2,4,16,.72);border:1px solid rgba(255,210,140,.45);border-radius:999px;padding:3px 12px}
-  body.playing #rotateHint{bottom:46px} /* above the power bar while playing */
+  body.playing #rotateHint{display:none} /* once playing, never cover the joystick / touch buttons */
   #stageWrap:has(#ovHow:not([hidden])) #rotateHint,
   #stageWrap:has(#ovPause:not([hidden])) #rotateHint,
   #stageWrap:has(#ovEnd:not([hidden])) #rotateHint{display:none!important}
@@ -162,7 +193,8 @@
     .panel{font-size:12.5px;padding:10px 12px;line-height:1.55;max-height:calc(100cqh - 116px)}
     .slot{font-size:10px;letter-spacing:0}
     #bossBar{top:46px;width:88cqw}
-    #touchBtns button{width:54px;height:54px}
+    #joyBase{left:12px;bottom:48px;width:84px;height:84px}
+    #touchBtns{bottom:48px;width:118px;height:118px}
   }
   /* short canvas (landscape phone): compact menus, still inside the frame */
   @container (max-height:480px){
@@ -190,6 +222,9 @@
     .pauseHint{display:none}
     #rotateHint{font-size:11px;bottom:5px}
   }
+  .hintTouch{display:none}
+  body.touch .mouseHint .hintFull,body.touch .mouseHint .hintShort{display:none}
+  body.touch .mouseHint .hintTouch{display:inline}
 </style>
 </head>
 <body>
@@ -200,9 +235,11 @@
     <div id="bossBar" hidden><div id="bossName">BOSS</div><div id="bossTrack"><div id="bossFill"></div></div></div>
     <div id="banner" hidden></div>
     <div id="powerBar"></div>
+    <div id="joyBase" aria-hidden="true"><div id="joyKnob"></div></div>
     <div id="touchBtns">
       <button id="tPower">强化</button>
       <button id="tBomb">炸弹</button>
+      <button id="tFire">射击</button>
     </div>
 
     <div id="hud">
@@ -238,13 +275,13 @@
         <button class="bigbtn" id="btnStart">开始出击</button>
         <button class="ghostbtn" id="btnHow">操作说明</button>
       </div>
-      <p class="mouseHint"><span class="hintFull">🖱 鼠标移动＝战机跟随 · 按住左键＝射击 · 右键 / 中键＝炸弹 · 滚轮＝激活强化</span><span class="hintShort">🖱 移动跟随 · 左键射击 · 右键炸弹 · 滚轮强化</span></p>
+      <p class="mouseHint"><span class="hintFull">🖱 鼠标移动＝战机跟随 · 按住左键＝射击 · 右键 / 中键＝炸弹 · 滚轮＝激活强化</span><span class="hintShort">🖱 移动跟随 · 左键射击 · 右键炸弹 · 滚轮强化</span><span class="hintTouch">📱 左手轮盘移动 · 自动射击 · 右侧按钮强化 / 炸弹 / 蓄力</span></p>
     </div>
 
     <div class="overlay" id="ovHow" hidden>
       <div class="panel">
         <h2>操作说明</h2>
-        <p class="howIntro"><b>推荐用鼠标玩</b>：移动鼠标，战机就跟到哪；按住左键射击，右键放炸弹，滚轮激活强化。下面按鼠标、键盘、手机触摸分别写清楚，最后是强化与规则。面板可上下滚动。</p>
+        <p class="howIntro"><b>推荐用鼠标玩</b>：移动鼠标，战机就跟到哪；按住左键射击，右键放炸弹，滚轮激活强化。<b>手机上是左手轮盘移动 + 自动射击</b>，右手点按钮。下面按鼠标、键盘、手机触摸分别写清楚，最后是强化与规则。面板可上下滚动。</p>
 
         <h3>一、鼠标控制（推荐）</h3>
         <table class="keys">
@@ -266,12 +303,14 @@
           <tr><th><kbd>Enter</kbd></th><td>主菜单直接开始游戏</td></tr>
         </table>
 
-        <h3>三、手机触摸</h3>
+        <h3>三、手机触摸（轮盘操作）</h3>
         <table class="keys">
-          <tr><th>手指拖动</th><td>战机跟随手指移动（战机在手指上方一点，不被手指挡住），拖动期间<b>自动射击</b>；蓄力武器时按住不放蓄力、松手发射</td></tr>
+          <tr><th>左手轮盘移动</th><td>画面左下有半透明轮盘；左手拇指在<b>左半屏任意位置按下</b>，轮盘就以落点为中心出现，往哪推战机往哪飞。<b>推得越远飞得越快，轻推慢速微调躲弹幕，推满全速</b>；松手摇杆回中、战机停住，轮盘回到左下</td></tr>
+          <tr><th>自动射击</th><td>普通武器<b>自动连射</b>，不用按任何键，专心用轮盘走位就行</td></tr>
+          <tr><th>「射击 / 蓄力」按钮</th><td>画面右下大按钮。换上蓄力武器后按钮变成「蓄力」：<b>按住蓄力、松开发射</b>巨炮和冲击波（蓄力时僚机照常射击）；普通武器时按住它也可以手动射击</td></tr>
           <tr><th>「强化」按钮</th><td>画面右侧按钮，点一下激活强化槽当前点亮的那一格</td></tr>
           <tr><th>「炸弹」按钮</th><td>画面右侧按钮，点一下释放炸弹</td></tr>
-          <tr><th>横屏</th><td>把手机横过来画面最大；音量在暂停菜单里调</td></tr>
+          <tr><th>横屏</th><td>把手机横过来画面最大，左手轮盘右手按钮最顺手；音量在暂停菜单里调</td></tr>
         </table>
 
         <h3>四、强化槽、胶囊与武器</h3>
@@ -620,7 +659,11 @@ function capsuleBoost(){return mode==='endless'||stageIdx>=1;} /* stage 2+ (and 
 const BOMB_FX_DUR=3.4; /* sustained chain-explosion duration */
 let powerIdx=-1,weapon='normal';
 const powerLv={speed:0,spread:0,laser:0,missile:0,wave:0,pierce:0,charge:0,option:0,shield:0};
-const keys={};let touchMove=null,pointerFire=false,mouseTarget=null,mouseActive=false,lastMouse=null,wheelCd=0;
+const keys={};let pointerFire=false,mouseTarget=null,mouseActive=false,lastMouse=null,wheelCd=0;
+/* virtual joystick: id = active touch pointer, ox/oy = thumb landing point
+   (client px), dx/dy = unit direction, mag = 0..1 push amount after deadzone */
+const joy={id:null,ox:0,oy:0,dx:0,dy:0,mag:0};let touchFire=false;
+const JOY_R=56,JOY_DEAD=8; /* screen px of thumb travel for full speed / deadzone */
 for(let i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:.25+Math.random()*.75,s:Math.random()*2+0.6});
 
 const $=id=>document.getElementById(id);
@@ -634,7 +677,8 @@ function refreshPowerBar(){[...powerBar.children].forEach((el,i)=>{const k=POWER
   const lv=k==='shield'?powerLv.shield:powerLv[k];
   el.querySelector('small').textContent=k==='option'?(lv>0?'× '+lv+' / '+OPT_MAX:POWER[i].s):POWER[i].s+(lv>0?' Lv'+lv:'');});
   $('hOpt').textContent=powerLv.option+' / '+OPT_MAX;
-  $('hShield').textContent=powerLv.shield+' / '+SHIELD_MAX;}
+  $('hShield').textContent=powerLv.shield+' / '+SHIELD_MAX;
+  $('tFire').textContent=weapon==='charge'?'蓄力':'射击';}
 function fmtTime(t){const m=Math.floor(t/60),s2=Math.floor(t%60);return m+':'+(s2<10?'0':'')+s2;}
 function refreshHUD(){$('hScore').textContent=score.toLocaleString();
   $('hHi').textContent=(mode==='endless'?hiEndless:hiScore).toLocaleString();
@@ -728,7 +772,7 @@ function startEnding(){state='ending';
   ending.lines=lay.lines;ending.totalH=lay.total;ending.creditsDur=lay.dur;
   ending.dur=END_VICTORY+lay.dur+END_EGG;
   enemies=[];pbullets=[];ebullets=[];obstacles=[];capsules=[];beams=[];shockwaves=[];boss=null;bombFx=null;
-  pointerFire=false;touchMove=null;
+  pointerFire=false;resetTouchControls();
   document.body.classList.remove('playing');document.body.classList.add('ending');
   $('bossBar').hidden=true;$('banner').hidden=true;$('ovEnd').hidden=true;$('ovPause').hidden=true;
   setMusic('ending',0);jingle(true);refreshHUD();}
@@ -1163,10 +1207,12 @@ function updatePlayer(dt){
   if(keys.left)mx-=1;if(keys.right)mx+=1;if(keys.up)my-=1;if(keys.down)my+=1;
   if(mx&&my){mx*=.707;my*=.707;}
   player.x+=mx*spd*dt;player.y+=my*spd*dt;
-  if(!mx&&!my&&mouseActive&&mouseTarget&&!touchMove){
+  if(!mx&&!my&&mouseActive&&mouseTarget&&joy.id===null){
     const dx=mouseTarget.x-player.x,dy=mouseTarget.y-player.y,dist=Math.hypot(dx,dy);
     if(dist>1.5){const step=Math.min(dist*(1-Math.exp(-dt*17)),2050*dt);player.x+=dx/dist*step;player.y+=dy/dist*step;}}
-  if(touchMove){player.x+=(touchMove.x-player.x)*Math.min(1,dt*19);player.y+=(touchMove.y-player.y)*Math.min(1,dt*19);}
+  if(joy.id!==null&&joy.mag>0){ /* analog stick: push amount = speed, full push outruns keyboard pace for dodging */
+    const joySpd=600+powerLv.speed*72;
+    player.x+=joy.dx*joy.mag*joySpd*dt;player.y+=joy.dy*joy.mag*joySpd*dt;}
   player.x=Math.max(36,Math.min(W-36,player.x));player.y=Math.max(40,Math.min(H-58,player.y));
   /* terrain collision */
   if(stage().terrain>0){
@@ -1179,7 +1225,10 @@ function updatePlayer(dt){
   recordTrail();
   if(Math.random()<.85){const f=fwd();
     particles.push({x:player.x-f.x*54,y:player.y-f.y*54,vx:-f.x*180+(Math.random()-.5)*46,vy:-f.y*180+(Math.random()-.5)*46,t:0,life:.3,r:3.8,c:'#5ec8ff'});}
-  const firing=!!(keys.fire||pointerFire||touchMove);
+  /* touch: normal weapons auto-fire so the left thumb only steers;
+     the charge weapon fires only while the right-hand button is held */
+  const touchAuto=document.body.classList.contains('touch')&&weapon!=='charge';
+  const firing=!!(keys.fire||pointerFire||touchFire||touchAuto);
   player.fireT-=dt;beams=[];
   if(weapon==='laser'){
     if(firing){fireLaser(dt);if(Math.random()<.5)SFX.laser();player.charge=0;}
@@ -1917,27 +1966,62 @@ addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 function canvasPos(e){const r=cv.getBoundingClientRect();
   return{x:Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W)),
          y:Math.max(0,Math.min(H,(e.clientY-r.top)/r.height*H))};}
+/* ---- virtual joystick: floating base on the left half, analog push ---- */
+const joyBase=$('joyBase'),joyKnob=$('joyKnob');
+function joySetKnob(ux,uy,frac){ /* ux/uy unit direction, frac 0..1 of knob travel */
+  const travel=Math.max(0,joyBase.offsetWidth/2-joyKnob.offsetWidth/2-3);
+  joyKnob.style.transform='translate(calc(-50% + '+(ux*frac*travel).toFixed(1)+'px),calc(-50% + '+(uy*frac*travel).toFixed(1)+'px))';}
+function joyReset(){joy.id=null;joy.dx=0;joy.dy=0;joy.mag=0;
+  joyBase.classList.remove('floating','active','full');
+  joyBase.style.left='';joyBase.style.top='';joySetKnob(0,0,0);}
+function resetTouchControls(){joyReset();touchFire=false;$('tFire').classList.remove('held');}
+function joyUpdate(e){const dx=e.clientX-joy.ox,dy=e.clientY-joy.oy,dist=Math.hypot(dx,dy);
+  if(dist<=JOY_DEAD){joy.dx=0;joy.dy=0;joy.mag=0;joySetKnob(0,0,0);
+    joyBase.classList.remove('full');return;}
+  joy.dx=dx/dist;joy.dy=dy/dist;
+  /* rescale past the deadzone, slight curve so a light push creeps for fine dodging */
+  joy.mag=Math.pow(Math.min(1,(dist-JOY_DEAD)/(JOY_R-JOY_DEAD)),1.15);
+  joySetKnob(joy.dx,joy.dy,Math.min(1,dist/JOY_R));
+  joyBase.classList.toggle('full',joy.mag>=.99);}
 cv.addEventListener('pointerdown',e=>{audioInit();if(AC&&AC.state==='suspended')AC.resume();
   if(state==='ending'){skipEnding();return;}const p=canvasPos(e);
-  if(e.pointerType==='touch'){document.body.classList.add('touch');mouseActive=false;touchMove={x:p.x,y:p.y-70};}
+  if(e.pointerType==='touch'){document.body.classList.add('touch');mouseActive=false;
+    if(state!=='playing'||joy.id!==null)return;
+    const r=cv.getBoundingClientRect();
+    if(e.clientX-r.left>r.width/2)return; /* right half belongs to the buttons */
+    joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=0;joy.dy=0;joy.mag=0;
+    const cx=Math.max(40,Math.min(W-40,p.x)),cy=Math.max(40,Math.min(H-40,p.y));
+    joyBase.style.left=(cx/W*100)+'%';joyBase.style.top=(cy/H*100)+'%';
+    joyBase.classList.add('floating','active');joySetKnob(0,0,0);}
   else if(e.button===1||e.button===2){e.preventDefault();useBomb();}
   else if(e.button===0){pointerFire=true;mouseTarget=p;mouseActive=true;lastMouse=p;}
   try{cv.setPointerCapture(e.pointerId);}catch(err){}});
-cv.addEventListener('pointermove',e=>{const p=canvasPos(e);
-  if(e.pointerType==='touch'){if(touchMove)touchMove={x:p.x,y:p.y-70};return;}
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'){if(joy.id===e.pointerId)joyUpdate(e);return;}
+  const p=canvasPos(e);
   if(state!=='playing')return;
   if(lastMouse&&Math.hypot(p.x-lastMouse.x,p.y-lastMouse.y)<2)return;
   lastMouse=p;mouseTarget=p;mouseActive=true;});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{
-  if(e.pointerType==='touch')touchMove=null;else if(e.button===0)pointerFire=false;}));
+  if(e.pointerType==='touch'){if(joy.id===e.pointerId)joyReset();}
+  else if(e.button===0)pointerFire=false;}));
 $('stageWrap').addEventListener('contextmenu',e=>e.preventDefault());
 $('stageWrap').addEventListener('wheel',e=>{if(state!=='playing')return;e.preventDefault();
   const now=performance.now();if(now-wheelCd<280)return;wheelCd=now;activatePower();},{passive:false});
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 $('tPower').addEventListener('touchstart',e=>{e.preventDefault();activatePower();},{passive:false});
 $('tBomb').addEventListener('touchstart',e=>{e.preventDefault();useBomb();},{passive:false});
+/* hold-to-fire / hold-to-charge button; pointer capture keeps the release
+   paired with this finger even if it slides off the button */
+$('tFire').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();
+  if(AC&&AC.state==='suspended')AC.resume();
+  touchFire=true;$('tFire').classList.add('held');
+  try{$('tFire').setPointerCapture(e.pointerId);}catch(err){}});
+['pointerup','pointercancel'].forEach(ev=>$('tFire').addEventListener(ev,e=>{e.preventDefault();
+  touchFire=false;$('tFire').classList.remove('held');}));
 function togglePause(){
-  if(state==='playing'){state='paused';pointerFire=false;touchMove=null;
+  if(state==='playing'){state='paused';pointerFire=false;resetTouchControls();
+    if(player)player.wasFiring=false; /* no surprise charge shot on resume */
     $('btnRestart').textContent=mode==='endless'?'重新开始（无尽）':'重新开始本关';
     $('vol2').value=Math.round(volume*100);
     $('ovPause').hidden=false;$('btnResume').focus();}
@@ -1951,7 +2035,7 @@ function quitToMenu(){ /* clean reset of the run; hi-scores are kept */
   endlessT=0;endlessSeg=1;endlessBossKills=0;lastShownSec=-1;stageSnap=null;
   enemies=[];pbullets=[];ebullets=[];particles=[];capsules=[];floaters=[];
   obstacles=[];beams=[];boomQueue=[];shockwaves=[];boss=null;bombFx=null;
-  shake=0;flash=0;pointerFire=false;touchMove=null;mouseActive=false;
+  shake=0;flash=0;pointerFire=false;resetTouchControls();mouseActive=false;
   resetPower();newPlayer();
   $('ovPause').hidden=true;$('ovEnd').hidden=true;$('ovHow').hidden=true;$('ovTitle').hidden=false;
   $('bossBar').hidden=true;$('banner').hidden=true;
