@@ -30,6 +30,19 @@
   .stat{line-height:1.08;white-space:nowrap}
   #hud .lab{color:#8fb7e8;font-size:clamp(8px,.85cqw,11px);letter-spacing:.16em;text-shadow:0 1px 6px rgba(0,0,0,.9)}
   #hud .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(13px,1.35cqw,18px);color:#fff;text-shadow:0 0 12px rgba(80,180,255,.65),0 1px 6px rgba(0,0,0,.9)}
+  /* ---- lives: gold pill, mini ship icons in a row + big xN (includes current ship) ---- */
+  .livesStat{display:flex;align-items:center;gap:clamp(4px,.55cqw,8px);padding:3px clamp(8px,.9cqw,12px) 3px clamp(7px,.8cqw,10px);
+    border:1px solid rgba(255,196,96,.7);border-radius:999px;background:rgba(38,24,4,.66);
+    box-shadow:0 0 14px rgba(255,176,58,.28),inset 0 0 12px rgba(255,176,58,.12)}
+  #hud .livesLab{color:#ffd98a;font-weight:800;font-size:clamp(10px,1cqw,13px);letter-spacing:.14em}
+  #hLivesIcons{display:flex;align-items:center}
+  #hLivesIcons img{width:clamp(19px,2.35cqw,31px);height:auto;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+  #hLivesIcons img+img{margin-left:clamp(-11px,-.85cqw,-6px)}
+  #hud #hLives{font-size:clamp(15px,1.65cqw,21px);color:#ffe9a8;text-shadow:0 0 12px rgba(255,176,58,.75),0 1px 6px rgba(0,0,0,.9)}
+  .livesStat.low{border-color:rgba(255,80,90,.9);background:rgba(52,6,12,.72);box-shadow:0 0 16px rgba(255,60,80,.5);animation:livesLow 1s ease-in-out infinite}
+  .livesStat.low .livesLab,#hud .livesStat.low #hLives{color:#ffb3ba}
+  @keyframes livesLow{50%{box-shadow:0 0 4px rgba(255,60,80,.25)}}
+  @media (prefers-reduced-motion:reduce){.livesStat.low{animation:none}}
   .iconbtn{min-width:40px;min-height:clamp(32px,5.6cqh,40px);padding:5px clamp(7px,.95cqw,12px);border-radius:10px;
     border:1px solid rgba(120,190,255,.45);background:rgba(16,32,64,.72);color:#dff1ff;
     font-size:clamp(11px,1.05cqw,14px);white-space:nowrap;cursor:pointer}
@@ -169,6 +182,11 @@
     #hud{padding:6px 8px;gap:2px 7px}
     .stats{gap:7px}#hud .lab{font-size:8px;letter-spacing:.08em}#hud .val{font-size:13px}
     .controls{gap:6px}.iconbtn{min-width:34px;min-height:32px;padding:4px 7px;font-size:11px}
+    #hud{flex-wrap:nowrap}.stats{flex-wrap:wrap;row-gap:3px}
+    .livesStat{padding:2px 8px 2px 7px;gap:5px}
+    #hLivesIcons img{width:19px}#hLivesIcons img+img{margin-left:-6px}
+    #hud #hLives{font-size:15px}
+    #bossBar{top:68px} /* clear of the HUD even when stats wrap to two rows */
   }
   @container (max-width:560px){
     #hud{padding:5px 6px;gap:2px 5px}
@@ -192,7 +210,11 @@
     .ghostbtn{min-height:38px;padding:7px 14px;font-size:13px}
     .panel{font-size:12.5px;padding:10px 12px;line-height:1.55;max-height:calc(100cqh - 116px)}
     .slot{font-size:10px;letter-spacing:0}
-    #bossBar{top:46px;width:88cqw}
+    #bossBar{top:68px;width:88cqw}
+    .livesStat{padding:2px 7px 2px 6px;gap:4px}
+    #hud .livesLab{font-size:9px}
+    #hLivesIcons img{width:16px}#hLivesIcons img+img{margin-left:-5px}
+    #hud #hLives{font-size:14px}
     #joyBase{left:12px;bottom:48px;width:84px;height:84px}
     #touchBtns{bottom:48px;width:118px;height:118px}
   }
@@ -248,7 +270,7 @@
         <div class="stat"><div class="lab" id="hHiLab">最高</div><div class="val" id="hHi">0</div></div>
         <div class="stat"><div class="lab">关卡</div><div class="val" id="hStage">—</div></div>
         <div class="stat" id="hTimeWrap" hidden><div class="lab">存活时间</div><div class="val" id="hTime">0:00</div></div>
-        <div class="stat"><div class="lab">残机</div><div class="val" id="hLives">✦✦✦</div></div>
+        <div class="stat livesStat" id="hLivesWrap" role="status" aria-label="剩余生命 6 条"><span class="lab livesLab">生命</span><span id="hLivesIcons" aria-hidden="true"></span><span class="val" id="hLives">×6</span></div>
         <div class="stat"><div class="lab">炸弹</div><div class="val" id="hBombs">●●●</div></div>
         <div class="stat"><div class="lab">僚机</div><div class="val" id="hOpt">0 / 20</div></div>
         <div class="stat"><div class="lab">护盾</div><div class="val" id="hShield">0 / 9</div></div>
@@ -322,6 +344,7 @@
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
         <h3>五、关卡、Boss 与模式</h3>
+        <p><b>生命</b>：画面顶部金色「生命」一栏，小战机图标排成一排、后面的 <b>×N</b> 就是还剩几条命（包含当前这架，×1 是最后一命、会变红提醒）。开局简单 7 条、普通 6 条、困难 4 条，每攒满 80000 分奖励 +1 条；命用完才结束。</p>
         <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。地形会挤压航道，炮台与障碍可击毁；战机判定点只有核心小圆，擦弹有奖励分。</p>
         <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>炸弹是核弹级</b>：白光火球蘑菇云后全屏连环爆炸持续约 3 秒，爆炸期间战机照常移动。</p>
         <p><b>通关后有电影片尾</b>：胜利飞行、滚动制作字幕和片尾彩蛋，看完显示总分和再来一局按钮；动画中点击画面或按任意键可跳过。无尽模式不触发片尾。</p>
@@ -648,7 +671,7 @@ const WEAPONS=['spread','laser','wave','pierce','charge'];
 const SHIELD_MAX=9; /* shield layer cap; eating past a full bar auto-activates shield (+1) and resets the bar to the start */
 const CAP={enemies:46,ebullets:470,pbullets:720,particles:760};
 
-let state='title',stageIdx=0,score=0,hiScore=0,lives=3,bombs=3,nextExtend=80000;
+let state='title',stageIdx=0,score=0,hiScore=0,lives=DIFF[diff].lives,bombs=3,nextExtend=80000;
 let mode='story',hiEndless=0,endlessT=0,endlessSeg=1,endlessBossKills=0,stageSnap=null,howFrom='title',lastShownSec=-1;
 let player=null,enemies=[],pbullets=[],ebullets=[],particles=[],capsules=[],floaters=[],stars=[],obstacles=[],beams=[],boomQueue=[],shockwaves=[];
 let boss=null,stageT=0,spawnT=0,obsT=0,phase='waves',phaseT=0,shake=0,flash=0,bgScroll=0,time=0,grazeCd=0,waveCount=0,midBanner=false;
@@ -686,13 +709,19 @@ function refreshHUD(){$('hScore').textContent=score.toLocaleString();
   $('hStage').textContent=state==='title'?'—':(mode==='endless'?'无尽 · 第'+endlessSeg+'波':(stageIdx+1)+' / 10');
   $('hTimeWrap').hidden=!(mode==='endless'&&state!=='title');
   $('hTime').textContent=fmtTime(endlessT);
-  $('hLives').textContent='✦'.repeat(Math.max(0,lives))||'—';$('hBombs').textContent='●'.repeat(Math.max(0,bombs))||'—';}
+  const remain=Math.max(0,lives+1); /* lives counts reserve ships; the display includes the current ship, so x1 = last life */
+  if(refreshHUD._lives!==remain){refreshHUD._lives=remain;
+    $('hLivesIcons').innerHTML='<img src="assets/sprites/ship.webp" alt="">'.repeat(Math.min(remain,5));
+    $('hLives').textContent='×'+remain;
+    $('hLivesWrap').classList.toggle('low',remain<=1);
+    $('hLivesWrap').setAttribute('aria-label','剩余生命 '+remain+' 条');}
+  $('hBombs').textContent='●'.repeat(Math.max(0,bombs))||'—';}
 function banner(txt,cls,ms){const b=$('banner');b.textContent=txt;b.className=cls||'';b.hidden=false;clearTimeout(banner._t);if(ms)banner._t=setTimeout(()=>b.hidden=true,ms);}
 function stage(){return STAGES[stageIdx];}
 function fwd(){return stage().vert?{x:0,y:-1}:{x:1,y:0};}
 function lat(){return stage().vert?{x:1,y:0}:{x:0,y:1};}
 function baseAng(){const f=fwd();return Math.atan2(f.y,f.x);}
-function addScore(n,x,y){score+=n;if(score>=nextExtend){nextExtend+=80000;lives++;banner('残机 +1','',1400);SFX.power();}
+function addScore(n,x,y){score+=n;if(score>=nextExtend){nextExtend+=80000;lives++;banner('生命 +1','',1400);SFX.power();}
   if(x!==undefined&&floaters.length<24)floaters.push({x,y,txt:'+'+n,t:0});refreshHUD();}
 function frontPoint(p,off,base){ /* p: distance travelled in from front edge; off: lateral offset; base: lateral centre 0..1 */
   if(stage().vert)return{x:base*W+off,y:-90+p};
@@ -2079,7 +2108,8 @@ $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
   mode=b.dataset.m;[...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x===b));
   b.blur();refreshHUD();});
 $('diffSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  diff=+b.dataset.d;[...$('diffSeg').children].forEach(x=>x.classList.toggle('on',x===b));b.blur();});
+  diff=+b.dataset.d;[...$('diffSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+  if(state==='title')lives=DIFF[diff].lives;refreshHUD();b.blur();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
 
 newPlayer();refreshPowerBar();refreshHUD();
