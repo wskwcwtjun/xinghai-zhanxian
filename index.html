@@ -36,8 +36,10 @@
     box-shadow:0 0 14px rgba(255,176,58,.28),inset 0 0 12px rgba(255,176,58,.12)}
   #hud .livesLab{color:#ffd98a;font-weight:800;font-size:clamp(10px,1cqw,13px);letter-spacing:.14em}
   #hLivesIcons{display:flex;align-items:center}
-  #hLivesIcons img{width:clamp(19px,2.35cqw,31px);height:auto;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
-  #hLivesIcons img+img{margin-left:clamp(-11px,-.85cqw,-6px)}
+  /* one icon per life, count always matches the xN number; --livesScale
+     (set in refreshHUD) shrinks icons past 5 lives so the row keeps its width */
+  #hLivesIcons img{width:calc(var(--livesScale,1)*clamp(19px,2.35cqw,31px));height:auto;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+  #hLivesIcons img+img{margin-left:calc(var(--livesScale,1)*clamp(-11px,-.85cqw,-6px))}
   #hud #hLives{font-size:clamp(15px,1.65cqw,21px);color:#ffe9a8;text-shadow:0 0 12px rgba(255,176,58,.75),0 1px 6px rgba(0,0,0,.9)}
   .livesStat.low{border-color:rgba(255,80,90,.9);background:rgba(52,6,12,.72);box-shadow:0 0 16px rgba(255,60,80,.5);animation:livesLow 1s ease-in-out infinite}
   .livesStat.low .livesLab,#hud .livesStat.low #hLives{color:#ffb3ba}
@@ -184,7 +186,7 @@
     .controls{gap:6px}.iconbtn{min-width:34px;min-height:32px;padding:4px 7px;font-size:11px}
     #hud{flex-wrap:nowrap}.stats{flex-wrap:wrap;row-gap:3px}
     .livesStat{padding:2px 8px 2px 7px;gap:5px}
-    #hLivesIcons img{width:19px}#hLivesIcons img+img{margin-left:-6px}
+    #hLivesIcons img{width:calc(var(--livesScale,1)*19px)}#hLivesIcons img+img{margin-left:calc(var(--livesScale,1)*-6px)}
     #hud #hLives{font-size:15px}
     #bossBar{top:68px} /* clear of the HUD even when stats wrap to two rows */
   }
@@ -213,7 +215,7 @@
     #bossBar{top:68px;width:88cqw}
     .livesStat{padding:2px 7px 2px 6px;gap:4px}
     #hud .livesLab{font-size:9px}
-    #hLivesIcons img{width:16px}#hLivesIcons img+img{margin-left:-5px}
+    #hLivesIcons img{width:calc(var(--livesScale,1)*16px)}#hLivesIcons img+img{margin-left:calc(var(--livesScale,1)*-5px)}
     #hud #hLives{font-size:14px}
     #joyBase{left:12px;bottom:48px;width:84px;height:84px}
     #touchBtns{bottom:48px;width:118px;height:118px}
@@ -260,7 +262,7 @@
     <div id="joyBase" aria-hidden="true"><div id="joyKnob"></div></div>
     <div id="touchBtns">
       <button id="tPower">强化</button>
-      <button id="tBomb">炸弹</button>
+      <button id="tBomb">核弹</button>
       <button id="tFire">射击</button>
     </div>
 
@@ -271,7 +273,7 @@
         <div class="stat"><div class="lab">关卡</div><div class="val" id="hStage">—</div></div>
         <div class="stat" id="hTimeWrap" hidden><div class="lab">存活时间</div><div class="val" id="hTime">0:00</div></div>
         <div class="stat livesStat" id="hLivesWrap" role="status" aria-label="剩余生命 6 条"><span class="lab livesLab">生命</span><span id="hLivesIcons" aria-hidden="true"></span><span class="val" id="hLives">×6</span></div>
-        <div class="stat"><div class="lab">炸弹</div><div class="val" id="hBombs">●●●</div></div>
+        <div class="stat"><div class="lab">核弹</div><div class="val" id="hBombs">●●●</div></div>
         <div class="stat"><div class="lab">僚机</div><div class="val" id="hOpt">0 / 20</div></div>
         <div class="stat"><div class="lab">护盾</div><div class="val" id="hShield">0 / 9</div></div>
       </div>
@@ -297,19 +299,19 @@
         <button class="bigbtn" id="btnStart">开始出击</button>
         <button class="ghostbtn" id="btnHow">操作说明</button>
       </div>
-      <p class="mouseHint"><span class="hintFull">🖱 鼠标移动＝战机跟随 · 按住左键＝射击 · 右键 / 中键＝炸弹 · 滚轮＝激活强化</span><span class="hintShort">🖱 移动跟随 · 左键射击 · 右键炸弹 · 滚轮强化</span><span class="hintTouch">📱 左手轮盘移动 · 自动射击 · 右侧按钮强化 / 炸弹 / 蓄力</span></p>
+      <p class="mouseHint"><span class="hintFull">🖱 鼠标移动＝战机跟随 · 按住左键＝射击 · 右键 / 中键＝核弹 · 滚轮＝激活强化</span><span class="hintShort">🖱 移动跟随 · 左键射击 · 右键核弹 · 滚轮强化</span><span class="hintTouch">📱 左手轮盘移动 · 自动射击 · 右侧按钮强化 / 核弹 / 蓄力</span></p>
     </div>
 
     <div class="overlay" id="ovHow" hidden>
       <div class="panel">
         <h2>操作说明</h2>
-        <p class="howIntro"><b>推荐用鼠标玩</b>：移动鼠标，战机就跟到哪；按住左键射击，右键放炸弹，滚轮激活强化。<b>手机上是左手轮盘移动 + 自动射击</b>，右手点按钮。下面按鼠标、键盘、手机触摸分别写清楚，最后是强化与规则。面板可上下滚动。</p>
+        <p class="howIntro"><b>推荐用鼠标玩</b>：移动鼠标，战机就跟到哪；按住左键射击，右键放核弹，滚轮激活强化。<b>手机上是左手轮盘移动 + 自动射击</b>，右手点按钮。下面按鼠标、键盘、手机触摸分别写清楚，最后是强化与规则。面板可上下滚动。</p>
 
         <h3>一、鼠标控制（推荐）</h3>
         <table class="keys">
           <tr><th>移动鼠标</th><td>战机跟随鼠标位置移动，不用按任何键；鼠标停下战机也停下</td></tr>
           <tr><th>按住左键</th><td>持续射击，松开停火</td></tr>
-          <tr><th>右键 / 中键</th><td>释放炸弹：全屏大爆炸、清除敌弹、秒小怪并重创 Boss（中键就是把滚轮按下去）</td></tr>
+          <tr><th>右键 / 中键</th><td>释放核弹：全屏大爆炸、清除敌弹、秒小怪并重创 Boss（中键就是把滚轮按下去）</td></tr>
           <tr><th>滚动滚轮</th><td>激活底部强化槽里<b>当前点亮的那一格</b>（向上或向下滚一格都行）；没点亮任何一格时滚轮无效</td></tr>
           <tr><th>蓄力武器时</th><td>按住左键蓄力，战机周围光圈就是能量进度，蓄满变金色显示 MAX；<b>松开左键</b>发射巨炮并释放前方冲击波。蓄满后可捏住约 1 秒再松，瞄准时机</td></tr>
         </table>
@@ -318,7 +320,7 @@
         <table class="keys">
           <tr><th><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键</th><td>移动战机（可斜向）。按方向键后改为键盘控制，再动一下鼠标就切回鼠标跟随</td></tr>
           <tr><th><kbd>Z</kbd> / <kbd>J</kbd> / <kbd>空格</kbd></th><td>射击（按住连射）；蓄力武器时按住蓄力、松开发射</td></tr>
-          <tr><th><kbd>X</kbd> / <kbd>K</kbd></th><td>释放炸弹</td></tr>
+          <tr><th><kbd>X</kbd> / <kbd>K</kbd></th><td>释放核弹</td></tr>
           <tr><th><kbd>Shift</kbd> / <kbd>C</kbd></th><td>激活强化槽当前点亮的那一格（和滚轮作用相同）</td></tr>
           <tr><th><kbd>P</kbd> / <kbd>Esc</kbd></th><td>暂停 / 继续，弹出暂停菜单（继续 / 重新开始本关 / 操作说明 / 音量 / 返回主菜单）；菜单里用 <kbd>↑</kbd><kbd>↓</kbd> 选择、<kbd>Enter</kbd> 确认</td></tr>
           <tr><th><kbd>M</kbd></th><td>静音 / 恢复声音（也可以点画面右上角的「声音」按钮，旁边还有音量滑杆、暂停、全屏）</td></tr>
@@ -331,24 +333,25 @@
           <tr><th>自动射击</th><td>普通武器<b>自动连射</b>，不用按任何键，专心用轮盘走位就行</td></tr>
           <tr><th>「射击 / 蓄力」按钮</th><td>画面右下大按钮。换上蓄力武器后按钮变成「蓄力」：<b>按住蓄力、松开发射</b>巨炮和冲击波（蓄力时僚机照常射击）；普通武器时按住它也可以手动射击</td></tr>
           <tr><th>「强化」按钮</th><td>画面右侧按钮，点一下激活强化槽当前点亮的那一格</td></tr>
-          <tr><th>「炸弹」按钮</th><td>画面右侧按钮，点一下释放炸弹</td></tr>
+          <tr><th>「核弹」按钮</th><td>画面右侧按钮，点一下释放核弹</td></tr>
           <tr><th>横屏</th><td>把手机横过来画面最大，左手轮盘右手按钮最顺手；音量在暂停菜单里调</td></tr>
         </table>
 
         <h3>四、强化槽、胶囊与武器</h3>
         <p>击毁敌机、炮台会掉<b>金色胶囊</b>，吃到一颗，底部强化槽就向右点亮一格，顺序固定：<b>加速 → 散射 → 激光 → 导弹 → 波浪 → 穿透 → 蓄力 → 僚机 → 护盾</b>。点亮到想要的那格时立刻激活（滚轮 / <kbd>Shift</kbd> / <kbd>C</kbd> / 触摸「强化」按钮），激活后强化槽清空、重新从第一格攒。想攒到后面的格子就先别激活，继续吃胶囊往右推进。</p>
-        <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
+        <p><b>武器</b>（散射 / 激光 / 波浪 / 穿透 / 蓄力）激活后切换为当前武器，重复激活同一武器升级，最高 Lv3；<b>导弹</b>是副武器，和主武器同时发射、自动追踪敌机、陨石和两边的炮塔，最高 Lv3；<b>加速</b>提高移动速度，最高 3 级。</p>
         <p><b>僚机</b>：每激活一次 +1 个，最多 <b>20 个</b>，像《沙罗曼蛇》那样沿母机飞过的轨迹排队跟随并一起射击，母机停下它们也停在轨迹上，不会重合到母机身上。用蓄力武器时僚机也不闲着：母机蓄力期间僚机持续发射普通子弹压制，松开释放时每架僚机同步打出一发缩小版蓄力炮。</p>
         <p><b>护盾</b>：激活一次只 +1 层，上限 9 层（画面顶部显示层数）。<b>每层只抵消一次伤害，抵消后没有无敌时间</b>——连续中弹会连续扣层，层数打完再中弹就掉命，别靠护盾硬闯弹幕。强化槽点亮到最后一格「护盾」后，再吃一颗胶囊会自动激活护盾（同样只 +1 层，护盾已满则改给 1000 分），强化槽随即清空回到第一格；想再攒护盾得重新吃满一轮，不会每颗胶囊都叠护盾。</p>
-        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。<b>注意 Boss 的大号蓝色子弹冲击波格挡不了</b>，只能躲开（炸弹可以清掉，护盾也能挡一层）；越靠后的 Boss 蓝弹越多，最终 Boss 发射的全部是蓝弹。小怪和炮台的红色子弹照常可清。</p>
+        <p><b>蓄力冲击波</b>：松开射击键时除巨炮外还释放<b>前方 55° 扇形冲击波</b>——清除正前方敌弹并得分，波前扫到的敌机、炮台和 Boss 也受伤（每架只吃一次，蓄得越满范围越大、伤害越高）；扇形外的敌弹不清、敌机也不打，还得自己躲。<b>注意 Boss 的大号蓝色子弹冲击波格挡不了</b>，只能躲开（核弹可以清掉，护盾也能挡一层）；越靠后的 Boss 蓝弹越多，最终 Boss 发射的全部是蓝弹。小怪和前期炮台的红色子弹照常可清；但<b>第 6 关起部分炮台会升级</b>：蓝芯炮台发射同样格挡不了的大号蓝弹，紫芯炮台会先亮预警线再发射持续激光（看到预警线就离开那条线），越后期这种炮台越多、激光越频繁。</p>
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
         <h3>五、关卡、Boss 与模式</h3>
         <p><b>生命</b>：画面顶部金色「生命」一栏，小战机图标排成一排、后面的 <b>×N</b> 就是还剩几条命（包含当前这架，×1 是最后一命、会变红提醒）。开局简单 7 条、普通 6 条、困难 4 条，每攒满 80000 分奖励 +1 条；命用完才结束。</p>
-        <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。地形会挤压航道，炮台与障碍可击毁；战机判定点只有核心小圆，擦弹有奖励分。</p>
-        <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>炸弹是核弹级</b>：白光火球蘑菇云后全屏连环爆炸持续约 3 秒，爆炸期间战机照常移动。</p>
+        <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。<b>地形是实体的</b>：横版上下、纵版左右都有起伏地表，通道宽窄不断变化，地形里还会伸出<b>岩柱、尖刺和炮塔基座</b>侵入通道。<b>撞上地形或突出物都会受伤</b>——护盾挡一层并把战机弹开，没护盾就掉命；僚机不判碰撞，可以贴墙飞。子弹打在地形上只冒火花、穿不过去；岩柱和炮塔能打碎，尖刺打不碎只能绕开。第一关通道宽敞，越往后越窄、突出物越多；Boss 战时地形会退开留出战场。战机判定点只有核心小圆，擦弹有奖励分。</p>
+        <p><b>陨石</b>：各关都会飘来大、中、小三种带熔岩裂纹的陨石，边飘边转（横版从右往左、纵版从上往下）。<b>大型陨石有 Boss 那么大、血很厚</b>，每关只来几次，通道不会被堵死，可以绕开也可以集火打碎——大陨石碎成 2–3 个中型，中型碎成 2 个小型，小型再打就变成碎片消失。子弹、激光、导弹、蓄力炮、冲击波都能打陨石；<b>核弹</b>能清掉中、小陨石，大型陨石则被震碎成中型。撞上陨石会受伤（护盾可挡一层），打碎给分，偶尔还掉能量胶囊。Boss 战期间不再新刷陨石，无尽模式照常刷。</p>
+        <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>核弹</b>：白光火球蘑菇云后全屏连环爆炸持续约 3.4 秒，爆炸期间战机照常移动。</p>
         <p><b>通关后有电影片尾</b>：胜利飞行、滚动制作字幕和片尾彩蛋，看完显示总分和再来一局按钮；动画中点击画面或按任意键可跳过。无尽模式不触发片尾。</p>
-        <p><b>无尽模式</b>：主菜单可选。十关主题与横纵版轮换，每 75 秒出一只 Boss（10 个 Boss 轮换、逐轮增强），敌机密度、血量和弹幕随存活时间无限递增；顶部显示存活时间与波次，有专属最高分，强化 / 僚机 / 护盾 / 炸弹规则与故事模式一致。打到撑不住为止。</p>
+        <p><b>无尽模式</b>：主菜单可选。十关主题与横纵版轮换，每 75 秒出一只 Boss（10 个 Boss 轮换、逐轮增强），敌机密度、血量和弹幕随存活时间无限递增；顶部显示存活时间与波次，有专属最高分，强化 / 僚机 / 护盾 / 核弹规则与故事模式一致。打到撑不住为止。</p>
       </div>
       <div class="btnrow"><button class="bigbtn" id="btnHowBack">返回</button></div>
     </div>
@@ -395,7 +398,7 @@ document.addEventListener('fullscreenchange',()=>{setTimeout(fitCanvas,60);
 const SPRITES=['ship','ship_v','option','option_v','missile','capsule',
  'fighter','interceptor','drone','gunship','bomber','stealth',
  'fighter_v','interceptor_v','drone_v','gunship_v','bomber_v','stealth_v',
- 'eye','beetle','boss_dragon','boss_brain','boss_fort','boss_ice','boss_ruins',
+ 'eye','beetle','meteor_l','meteor_m','meteor_s','boss_dragon','boss_brain','boss_fort','boss_ice','boss_ruins',
  'boss_lava','boss_hive','boss_dread','boss_magma','boss_final',
  'bg_space','bg_bio','bg_mech','bg_lava','bg_ice','bg_ruins'];
 const IMG={};let loaded=0;
@@ -431,6 +434,7 @@ const SFX={
   chargeShot(){noiseHit(.5,.34,700);tone(160,.5,'sawtooth',.22,38);},
   shockwave(c){noiseHit(.55,.26+c*.14,2400,'bandpass');tone(200,.52,'sine',.16+c*.1,900);},
   boom(big){noiseHit(big?.75:.3,big?.5:.2,big?480:1150);if(big)tone(88,.6,'sine',.34,32);},
+  rock(big){noiseHit(big?.65:.32,big?.42:.2,big?420:760);tone(big?64:96,big?.55:.3,'sine',big?.3:.16,30);},
   hit(){const n=performance.now();if(n-hitSndCd<45)return;hitSndCd=n;tone(230,.06,'triangle',.05,150);},
   capsule(){tone(660,.09,'square',.09);setTimeout(()=>tone(990,.12,'square',.09),70);},
   power(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.14,'square',.1),i*70));},
@@ -643,16 +647,16 @@ function stageLen(){return mode==='endless'?75:Math.min(148,100+stageIdx*6);} /*
 function stageProg(){return Math.min(1,stageT/stageLen());}
 let diff=1;
 const STAGES=[
- {vert:false,theme:'space',bg:'bg_space',boss:'boss_dragon',bossName:'STAGE 1 BOSS · 绯红龙首',name:'第 1 关 · 星骸外环',pool:['fighter','interceptor','drone'],terrain:0},
- {vert:true, theme:'bio',  bg:'bg_bio',  boss:'boss_brain', bossName:'STAGE 2 BOSS · 生物脑核',name:'第 2 关 · 巨兽体内',pool:['eye','fighter','beetle','drone'],terrain:46},
- {vert:false,theme:'mech', bg:'bg_mech', boss:'boss_fort',  bossName:'STAGE 3 BOSS · 要塞核心',name:'第 3 关 · 机械要塞',pool:['drone','gunship','fighter','interceptor'],terrain:54},
- {vert:true, theme:'ice',  bg:'bg_ice',  boss:'boss_ice',bossName:'STAGE 4 BOSS · 极光冰龙王',name:'第 4 关 · 冰原极光',pool:['interceptor','fighter','stealth','drone'],terrain:42},
- {vert:false,theme:'ruins',bg:'bg_ruins',boss:'boss_ruins',bossName:'STAGE 5 BOSS · 废墟泰坦',name:'第 5 关 · 废墟都市',pool:['gunship','bomber','drone','fighter'],terrain:62},
- {vert:true, theme:'lava', bg:'bg_lava', boss:'boss_lava',  bossName:'STAGE 6 BOSS · 熔火巨龙',name:'第 6 关 · 熔岩裂谷',pool:['bomber','stealth','interceptor','gunship'],terrain:48},
- {vert:false,theme:'bio',  bg:'bg_bio',  boss:'boss_hive', bossName:'STAGE 7 BOSS · 血肉巢后',name:'第 7 关 · 血肉巢穴',pool:['beetle','eye','gunship','fighter'],terrain:76},
- {vert:true, theme:'mech', bg:'bg_mech', boss:'boss_dread',bossName:'STAGE 8 BOSS · 轨道无畏舰',name:'第 8 关 · 轨道船坞',pool:['stealth','drone','bomber','interceptor'],terrain:58},
- {vert:false,theme:'lava', bg:'bg_lava', boss:'boss_magma',bossName:'STAGE 9 BOSS · 炼狱魔君',name:'第 9 关 · 炼狱熔核',pool:['bomber','gunship','stealth','fighter'],terrain:68},
- {vert:true, theme:'space',bg:'bg_space',boss:'boss_final',bossName:'FINAL BOSS · 星骸君王',name:'最终关 · 星骸王座',pool:['fighter','interceptor','stealth','gunship','bomber','drone'],terrain:44}
+ {vert:false,theme:'space',bg:'bg_space',boss:'boss_dragon',bossName:'STAGE 1 BOSS · 绯红龙首',name:'第 1 关 · 星骸外环',pool:['fighter','interceptor','drone'],terrain:58},
+ {vert:true, theme:'bio',  bg:'bg_bio',  boss:'boss_brain', bossName:'STAGE 2 BOSS · 生物脑核',name:'第 2 关 · 巨兽体内',pool:['eye','fighter','beetle','drone'],terrain:74},
+ {vert:false,theme:'mech', bg:'bg_mech', boss:'boss_fort',  bossName:'STAGE 3 BOSS · 要塞核心',name:'第 3 关 · 机械要塞',pool:['drone','gunship','fighter','interceptor'],terrain:84},
+ {vert:true, theme:'ice',  bg:'bg_ice',  boss:'boss_ice',bossName:'STAGE 4 BOSS · 极光冰龙王',name:'第 4 关 · 冰原极光',pool:['interceptor','fighter','stealth','drone'],terrain:70},
+ {vert:false,theme:'ruins',bg:'bg_ruins',boss:'boss_ruins',bossName:'STAGE 5 BOSS · 废墟泰坦',name:'第 5 关 · 废墟都市',pool:['gunship','bomber','drone','fighter'],terrain:94},
+ {vert:true, theme:'lava', bg:'bg_lava', boss:'boss_lava',  bossName:'STAGE 6 BOSS · 熔火巨龙',name:'第 6 关 · 熔岩裂谷',pool:['bomber','stealth','interceptor','gunship'],terrain:80},
+ {vert:false,theme:'bio',  bg:'bg_bio',  boss:'boss_hive', bossName:'STAGE 7 BOSS · 血肉巢后',name:'第 7 关 · 血肉巢穴',pool:['beetle','eye','gunship','fighter'],terrain:112},
+ {vert:true, theme:'mech', bg:'bg_mech', boss:'boss_dread',bossName:'STAGE 8 BOSS · 轨道无畏舰',name:'第 8 关 · 轨道船坞',pool:['stealth','drone','bomber','interceptor'],terrain:96},
+ {vert:false,theme:'lava', bg:'bg_lava', boss:'boss_magma',bossName:'STAGE 9 BOSS · 炼狱魔君',name:'第 9 关 · 炼狱熔核',pool:['bomber','gunship','stealth','fighter'],terrain:104},
+ {vert:true, theme:'space',bg:'bg_space',boss:'boss_final',bossName:'FINAL BOSS · 星骸君王',name:'最终关 · 星骸王座',pool:['fighter','interceptor','stealth','gunship','bomber','drone'],terrain:72}
 ];
 const ETYPE={
  fighter:    {hp:20, spd:250,w:76, score:100,r:19},
@@ -673,8 +677,8 @@ const CAP={enemies:46,ebullets:470,pbullets:720,particles:760};
 
 let state='title',stageIdx=0,score=0,hiScore=0,lives=DIFF[diff].lives,bombs=3,nextExtend=80000;
 let mode='story',hiEndless=0,endlessT=0,endlessSeg=1,endlessBossKills=0,stageSnap=null,howFrom='title',lastShownSec=-1;
-let player=null,enemies=[],pbullets=[],ebullets=[],particles=[],capsules=[],floaters=[],stars=[],obstacles=[],beams=[],boomQueue=[],shockwaves=[];
-let boss=null,stageT=0,spawnT=0,obsT=0,phase='waves',phaseT=0,shake=0,flash=0,bgScroll=0,time=0,grazeCd=0,waveCount=0,midBanner=false;
+let player=null,enemies=[],pbullets=[],ebullets=[],particles=[],capsules=[],floaters=[],stars=[],obstacles=[],beams=[],boomQueue=[],shockwaves=[],meteors=[];
+let boss=null,stageT=0,spawnT=0,obsT=0,meteorT=0,largeMeteorT=0,terrScale=1,phase='waves',phaseT=0,shake=0,flash=0,bgScroll=0,time=0,grazeCd=0,waveCount=0,midBanner=false;
 let bombFx=null; /* {t,x,y,spawnT} nuclear bomb effect, t in real seconds */
 let ending=null; /* {t,optCount,lines,totalH,creditsDur,dur,roar} movie-ending cinematic */
 let formSeq=0;const formAlive=new Map(); /* formation id -> members still alive, for the wipe-bonus capsule */
@@ -711,7 +715,9 @@ function refreshHUD(){$('hScore').textContent=score.toLocaleString();
   $('hTime').textContent=fmtTime(endlessT);
   const remain=Math.max(0,lives+1); /* lives counts reserve ships; the display includes the current ship, so x1 = last life */
   if(refreshHUD._lives!==remain){refreshHUD._lives=remain;
-    $('hLivesIcons').innerHTML='<img src="assets/sprites/ship.webp" alt="">'.repeat(Math.min(remain,5));
+    const icons=$('hLivesIcons');
+    icons.innerHTML='<img src="assets/sprites/ship.webp" alt="">'.repeat(remain); /* icon count always equals the xN number */
+    icons.style.setProperty('--livesScale',remain>5?(3.6/(1+.65*(remain-1))).toFixed(3):'1'); /* past 5, shrink so the row keeps its 5-icon width */
     $('hLives').textContent='×'+remain;
     $('hLivesWrap').classList.toggle('low',remain<=1);
     $('hLivesWrap').setAttribute('aria-label','剩余生命 '+remain+' 条');}
@@ -721,7 +727,8 @@ function stage(){return STAGES[stageIdx];}
 function fwd(){return stage().vert?{x:0,y:-1}:{x:1,y:0};}
 function lat(){return stage().vert?{x:1,y:0}:{x:0,y:1};}
 function baseAng(){const f=fwd();return Math.atan2(f.y,f.x);}
-function addScore(n,x,y){score+=n;if(score>=nextExtend){nextExtend+=80000;lives++;banner('生命 +1','',1400);SFX.power();}
+function addScore(n,x,y){score+=n;let ext=0;while(score>=nextExtend){nextExtend+=80000;lives++;ext++;} /* one big award can cross several 80000 thresholds: grant every extend owed, never leave a debt */
+  if(ext){banner(ext>1?'生命 +'+ext:'生命 +1','',1400);SFX.power();}
   if(x!==undefined&&floaters.length<24)floaters.push({x,y,txt:'+'+n,t:0});refreshHUD();}
 function frontPoint(p,off,base){ /* p: distance travelled in from front edge; off: lateral offset; base: lateral centre 0..1 */
   if(stage().vert)return{x:base*W+off,y:-90+p};
@@ -730,7 +737,7 @@ function rearPoint(p,off,base){
   if(stage().vert)return{x:base*W+off,y:H+90-p};
   return{x:-90+p,y:base*H+off};}
 
-function newPlayer(){const v=stage().vert;player={x:v?W/2:190,y:v?H-150:H/2,r:7,invuln:2.5,fireT:0,misT:0,trail:[],optPos:[],dead:false,respawnT:0,charge:0,chargeHold:0,wasFiring:false,prevContacts:new Set(),curContacts:new Set()};seedTrail();}
+function newPlayer(){const v=stage().vert;player={x:v?W/2:190,y:v?H-150:H/2,r:7,invuln:2.5,fireT:0,misT:0,trail:[],optPos:[],dead:false,respawnT:0,gameOverT:0,charge:0,chargeHold:0,wasFiring:false,bvx:0,bvy:0,terrCd:0,prevContacts:new Set(),curContacts:new Set()};seedTrail();}
 function resetPower(){powerIdx=-1;weapon='normal';Object.keys(powerLv).forEach(k=>powerLv[k]=0);refreshPowerBar();}
 function startGame(){audioInit();if(AC&&AC.state==='suspended')AC.resume();
   score=0;stageIdx=0;lives=DIFF[diff].lives;bombs=3;nextExtend=80000;resetPower();
@@ -738,9 +745,13 @@ function startGame(){audioInit();if(AC&&AC.state==='suspended')AC.resume();
   if(document.activeElement)document.activeElement.blur();
   ending=null;document.body.classList.remove('ending');
   $('ovTitle').hidden=true;$('ovEnd').hidden=true;$('ovHow').hidden=true;$('ovPause').hidden=true;startStage();}
-function startStage(){enemies=[];pbullets=[];ebullets=[];capsules=[];obstacles=[];beams=[];boomQueue=[];shockwaves=[];boss=null;bombFx=null;formAlive.clear();
+function startStage(){enemies=[];pbullets=[];ebullets=[];capsules=[];obstacles=[];beams=[];boomQueue=[];shockwaves=[];meteors=[];boss=null;bombFx=null;formAlive.clear();
   if(capsuleBoost()){const a=frontPoint(280,-150,.5),b=frontPoint(470,150,.5);capsules.push({x:a.x,y:a.y,t:0},{x:b.x,y:b.y,t:1.4});} /* opening supply drop */
-  stageT=0;spawnT=.7*ramp().spawn;obsT=2.2*ramp().spawn;phase='intro';phaseT=0;waveCount=0;midBanner=false;
+  stageT=0;spawnT=.7*ramp().spawn;obsT=2.2*ramp().spawn;
+  terrScale=1;
+  meteorT=stageIdx===0&&mode!=='endless'?6.5:4.5+Math.random()*2; /* first rock drifts in early so the rule reads at once */
+  largeMeteorT=mode==='endless'?17+Math.random()*6:stageIdx===0?29+Math.random()*7:20+Math.random()*8;
+  phase='intro';phaseT=0;waveCount=0;midBanner=false;
   $('bossBar').hidden=true;newPlayer();mouseActive=false;mouseTarget=null;lastMouse=null;
   state='playing';document.body.classList.add('playing');setMusic('stage',stageIdx);
   /* snapshot at stage entry so pause-menu restart restores this exact state */
@@ -800,7 +811,7 @@ function startEnding(){state='ending';
   const lay=endingLayout();
   ending.lines=lay.lines;ending.totalH=lay.total;ending.creditsDur=lay.dur;
   ending.dur=END_VICTORY+lay.dur+END_EGG;
-  enemies=[];pbullets=[];ebullets=[];obstacles=[];capsules=[];beams=[];shockwaves=[];boss=null;bombFx=null;
+  enemies=[];pbullets=[];ebullets=[];obstacles=[];capsules=[];beams=[];shockwaves=[];meteors=[];boss=null;bombFx=null;
   pointerFire=false;resetTouchControls();
   document.body.classList.remove('playing');document.body.classList.add('ending');
   $('bossBar').hidden=true;$('banner').hidden=true;$('ovEnd').hidden=true;$('ovPause').hidden=true;
@@ -860,15 +871,112 @@ function wave(){waveCount++;
   const dbl=mode==='endless'?Math.min(.45,.05+endlessSeg*.035)
     :stageIdx<3?0:Math.min(.32,.06+(stageIdx-2)*.045); /* double waves ramp in from stage 4, gentler than before */
   if(Math.random()<dbl)formation(FORM_KINDS[Math.floor(Math.random()*6)]);}
+/* Terrain protrusions: rock pillars, spikes and turret bases rooted in
+   the solid terrain and reaching into the channel. Pillars/turrets can be
+   shot apart; spikes are solid for good and must be flown around. Each
+   stores its axis position `a` (x horizontal, y vertical) and side, and
+   layoutObstacle re-anchors it to the undulating surface every frame. */
+function layoutObstacle(o){const v=stage().vert,d=terrainH(o.a,o.side);
+  if(!v){o.x=o.a;
+    if(o.side<0){o.bx=o.a;o.by=d-34;o.tx=o.a;o.ty=d+o.len;}
+    else{o.bx=o.a;o.by=H-d+34;o.tx=o.a;o.ty=H-d-o.len;}
+    o.y=(o.ty+(o.side<0?d:H-d))/2;}
+  else{o.y=o.a;
+    if(o.side<0){o.by=o.a;o.bx=d-34;o.ty=o.a;o.tx=d+o.len;}
+    else{o.by=o.a;o.bx=W-d+34;o.ty=o.a;o.tx=W-d-o.len;}
+    o.x=(o.tx+(o.side<0?d:W-d))/2;}
+  o.r=Math.max(o.wid,o.len*.44);}
 function spawnObstacle(){
-  const amp=stage().terrain;if(amp<=0&&Math.random()<.5)return;
-  const side=Math.random()<.5?-1:1,turret=Math.random()<.62;
-  const off=side*((stage().vert?W:H)/2-amp*.55-26);
-  const p=frontPoint(-40,off,.5);
-  obstacles.push({x:p.x,y:p.y,side,turret,r:turret?34:46,
-    hp:Math.round((turret?110:190)*DIFF[diff].hp*ramp().hp),maxhp:0,fireT:(1.4+Math.random())/ramp().dens,flash:0,rot:Math.random()*6.28,drop:Math.random()<(capsuleBoost()?(turret?.5:.3):.22)});
-  obstacles[obstacles.length-1].maxhp=obstacles[obstacles.length-1].hp;
+  const v=stage().vert,a0=v?-130:W+130;
+  let side=Math.random()<.5?-1:1;
+  /* never pinch the channel shut: no fresh protrusion opposite a recent
+     one, and keep same-side spacing so pillars never form a wall */
+  if(obstacles.some(o=>o.side!==side&&Math.abs(o.a-a0)<320))side=-side;
+  if(obstacles.some(o=>o.side===side&&Math.abs(o.a-a0)<180))return;
+  const roll=Math.random();
+  const kind=roll<.38?'turret':(stageIdx>=2&&roll>.82-Math.min(.14,stageIdx*.016))?'spike':'pillar';
+  const lenCap=(v?300+stageIdx*16:190+stageIdx*11);
+  const len=Math.min(lenCap,(52+stageIdx*7.5)*(.78+Math.random()*.55));
+  const wid=kind==='spike'?23+Math.random()*8:30+Math.random()*12;
+  /* turret upgrades, late game only: from stage 6 a growing share of
+     turrets fire heavy blue bullets (shockwave-proof, same rule as Boss
+     blue) and/or a telegraphed laser; early stages stay plain red.
+     Endless keeps upgrading past the first loop instead of resetting. */
+  const effIdx=mode==='endless'?Math.min(9,endlessSeg-1):stageIdx;
+  const blue=kind==='turret'&&effIdx>=5&&Math.random()<Math.min(.66,.22+(effIdx-5)*.11);
+  const laser=kind==='turret'&&effIdx>=5&&Math.random()<Math.min(.46,.10+(effIdx-5)*.09);
+  const hpMul=1+(blue?.35:0)+(laser?.5:0);
+  const hp=kind==='spike'?Infinity:Math.round((kind==='turret'?110*hpMul:270)*DIFF[diff].hp*ramp().hp);
+  const o={kind,turret:kind==='turret',a:a0,side,len,wid,x:0,y:0,bx:0,by:0,tx:0,ty:0,r:wid,
+    hp,maxhp:hp,fireT:(1.4+Math.random())/ramp().dens,flash:0,aim:0,blue,laser,effIdx,
+    score:kind==='turret'?600+(blue?300:0)+(laser?500:0):500,
+    laserState:'idle',laserT:0,laserCd:1.6+Math.random()*2.2,laserA:0,id:++formSeq,
+    drop:kind!=='spike'&&Math.random()<(capsuleBoost()?(kind==='turret'?.5:.32):.22)};
+  layoutObstacle(o);obstacles.push(o);
   if(obstacles.length>14)obstacles.shift();}
+/* ================= meteors: three sizes, split as they break =================
+   Large is boss-sized (diameter ~half the screen height) with a thick HP
+   pool and shows up only a few times per stage, always leaving a way
+   around it; medium is half that, small half again. A large breaks into
+   2-3 mediums, a medium into 2 smalls, a small into debris. They drift
+   against the scroll (right-to-left horizontal, top-to-bottom vertical),
+   slowly rotating, and every weapon can hurt them. */
+const METEOR={
+  l:{w:372,r:134,hp:3600,score:2000,spd:47,lat:15,vr:.13,drop:.38,child:'m'},
+  m:{w:186,r:67, hp:1300,score:600, spd:65,lat:27,vr:.26,drop:.13,child:'s'},
+  s:{w:94, r:34, hp:300, score:250, spd:88,lat:40,vr:.46,drop:.05,child:null}};
+function spawnMeteor(size,x,y,vx,vy){const t=METEOR[size];
+  const hp=Math.max(1,Math.round(t.hp*DIFF[diff].hp*ramp().hp));
+  const m={size,x,y,vx,vy,w:t.w,r:t.r,hp,maxhp:hp,score:t.score,
+    rot:Math.random()*6.283,vr:(Math.random()<.5?-1:1)*t.vr*(.55+Math.random()*.8),
+    flash:0,t:0,dead:false};
+  meteors.push(m);return m;}
+function spawnMeteorFromEdge(size){const t=METEOR[size],v=stage().vert,f=fwd(),l=lat();
+  /* lateral centre kept off the very edge: a large rock never seals the
+     channel, there is always room to slip past on at least one side */
+  const margin=size==='l'?150:size==='m'?92:62,span=(v?W:H)-margin*2;
+  const c=margin+Math.random()*span;
+  const x=v?c:W+t.w*.4,y=v?-t.w*.4:c;
+  const spd=t.spd*(0.85+Math.random()*.35)+stageIdx*1.1,lv=(Math.random()*2-1)*t.lat;
+  spawnMeteor(size,x,y,-f.x*spd+l.x*lv,-f.y*spd+l.y*lv);
+  if(size==='l')banner('☄ 大型陨石接近 · 打碎它或绕开！','',1400);}
+function rockBurst(x,y,size){const n=size==='l'?52:size==='m'?34:20;
+  for(let i=0;i<n&&particles.length<CAP.particles;i++){const a=Math.random()*6.283,
+      sp=(size==='l'?330:size==='m'?260:200)*(.25+Math.random());
+    particles.push({shard:true,x:x+(Math.random()-.5)*METEOR[size].r,y:y+(Math.random()-.5)*METEOR[size].r,
+      vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.55+Math.random()*.95,
+      r:2.4+Math.random()*(size==='l'?7.5:5),rot:Math.random()*6.283,vr:(Math.random()-.5)*13,
+      c:['#8a7a68','#5c4a3a','#c98a4b','#ffb03a','#453830'][i%5]});}}
+function breakMeteor(m,opts){if(m.dead)return;m.dead=true;
+  rockBurst(m.x,m.y,m.size);
+  explode(m.x,m.y,m.size==='l','#ffb03a',{count:m.size==='l'?44:m.size==='m'?26:16});
+  SFX.rock(m.size==='l');
+  addScore(m.score,m.x,m.y);
+  if(Math.random()<METEOR[m.size].drop+(capsuleBoost()?.07:0))dropCapsule(m.x,m.y);
+  const child=METEOR[m.size].child;
+  /* the nuke clears mediums/smalls outright; a large still splits into
+     mediums that survive it (they were inside the rock) */
+  if(!child||(opts&&opts.nuke&&m.size!=='l'))return;
+  const n=m.size==='l'?(Math.random()<.38?3:2):2;
+  const baseA=Math.atan2(m.vy,m.vx);
+  for(let i=0;i<n;i++){const off=(i-(n-1)/2),a=baseA+Math.PI/2;
+    const sep=METEOR[child].r*1.05;
+    let cx=m.x+Math.cos(a)*off*sep,cy=m.y+Math.sin(a)*off*sep;
+    cx=Math.max(50,Math.min(W-50,cx));cy=Math.max(50,Math.min(H-50,cy));
+    const spread=off*(m.size==='l'?52:64)+(Math.random()-.5)*26;
+    spawnMeteor(child,cx,cy,
+      m.vx*.92+Math.cos(a)*spread+(Math.random()-.5)*22,
+      m.vy*.92+Math.sin(a)*spread+(Math.random()-.5)*22);}}
+function damageMeteor(m,d){if(m.dead)return;m.hp-=d;m.flash=.07;if(m.hp<=0)breakMeteor(m);}
+function updateMeteors(dt){meteors=meteors.filter(m=>{if(m.dead)return false;
+    m.t+=dt;m.flash-=dt;m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=m.vr*dt;
+    if(m.hp<m.maxhp*.45&&Math.random()<dt*(m.size==='l'?7:3)&&particles.length<CAP.particles)
+      particles.push({smoke:true,x:m.x+(Math.random()-.5)*m.r,y:m.y+(Math.random()-.5)*m.r,
+        vx:-m.vx*.25,vy:-34-Math.random()*36,t:0,life:.8+Math.random()*.6,
+        r:(m.size==='l'?26:15)+Math.random()*16,c:'#6b5a4a'});
+    if(player&&!player.dead&&state==='playing'&&
+       Math.hypot(m.x-player.x,m.y-player.y)<m.r*.85+player.r)playerHit(m);
+    return m.x>-300&&m.x<W+300&&m.y>-300&&m.y<H+300;});}
 /* every stage has its own boss sprite; size grows stage by stage and HP
    steepens late (early stages keep the tuned curve), final boss is biggest */
 const BOSS_W=[400,415,430,450,465,480,500,520,545,580];
@@ -1015,7 +1123,7 @@ function playerHit(contact){
   powerLv.option=Math.max(0,powerLv.option-1);powerLv.shield=0;
   if(weapon!=='normal'){powerLv[weapon]--;if(powerLv[weapon]<=0){powerLv[weapon]=0;weapon='normal';}}
   powerIdx=-1;refreshPowerBar();
-  if(lives<0)setTimeout(()=>gameOver(false),1000);}
+  if(lives<0)player.gameOverT=1;} /* last life: 1s to the score screen, counted down in updatePlayer (not setTimeout, so pausing freezes it and restarting cancels it) */
 function useBomb(){if(state!=='playing'||bombs<=0||player.dead)return;bombs--;refreshHUD();
   /* nuclear bomb: clears bullets, wipes normal enemies, boss takes heavy
      damage and is stunned; the visual is a ~3.4s sustained chain explosion
@@ -1027,6 +1135,7 @@ function useBomb(){if(state!=='playing'||bombs<=0||player.dead)return;bombs--;re
   ebullets.forEach(b=>addScore(10));ebullets=[];
   enemies.forEach(e=>{if(e.active&&e.x>-60&&e.x<W+60&&e.y>-60&&e.y<H+60)damageEnemy(e,99999);});
   obstacles.forEach(o=>{o.hp-=99999;o.flash=.1;});
+  [...meteors].forEach(m=>{if(m.x>-90&&m.x<W+90&&m.y>-90&&m.y<H+90)breakMeteor(m,{nuke:true});}); /* snapshot: split children survive the blast */
   if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&boss.mode!=='reviving'){
     damageBoss(boss.maxhp*.06,false,.06);boss.stun=Math.max(boss.stun,boss.revived?.55:stageIdx===9?.9:1.3);
     banner('💥 核弹 · BOSS 硬直！','bossname',1100);}
@@ -1067,11 +1176,14 @@ function updateBombFx(dt){const fx=bombFx;fx.t+=dt;const t=fx.t;
       r:2+Math.random()*2.6,c:['#fff3c4','#ffb03a','#ff5a2e','#ffd98a'][i%4]});}
   if(Math.random()<.65)noiseHit(.32,.04+taper*.1,320);}
 function activatePower(){if(state!=='playing'||powerIdx<0)return;const k=POWER[powerIdx].k;let ok=true;
+  if(k==='shield'&&powerLv.shield>=SHIELD_MAX){ /* full shield: same consolation as the capsule auto-trigger, +1000 and the bar clears */
+    addScore(1000);SFX.power();
+    floaters.push({x:player.x,y:player.y-72,txt:'护盾已满层 +1000 · 强化槽回到第一格',t:0});
+    powerIdx=-1;refreshPowerBar();return;}
   if(k==='speed'){if(powerLv.speed>=3)ok=false;else powerLv.speed++;}
   else if(k==='missile'){if(powerLv.missile>=3)ok=false;else powerLv.missile++;}
   else if(k==='option'){if(powerLv.option>=OPT_MAX)ok=false;else{powerLv.option++;computeOptions();}}
-  else if(k==='shield'){if(powerLv.shield>=SHIELD_MAX)ok=false;
-    else powerLv.shield=Math.min(SHIELD_MAX,powerLv.shield+1);}
+  else if(k==='shield')powerLv.shield=Math.min(SHIELD_MAX,powerLv.shield+1);
   else{if(powerLv[k]>=3&&weapon===k)ok=false;else{powerLv[k]=Math.min(3,powerLv[k]+1);weapon=k;}}
   if(!ok){banner(POWER[powerIdx].n+' 已满级','',800);return;}
   banner(k==='charge'?'蓄力：按住蓄力 · 松开巨炮+前方冲击波清弹伤敌！':k==='option'?'僚机 +1（共 '+powerLv.option+' / '+OPT_MAX+'）沿轨迹跟随！':k==='shield'?'护盾 +1（共 '+powerLv.shield+' / '+SHIELD_MAX+' 层 · 每层挡一次，无无敌）！':'强化：'+POWER[powerIdx].n+(WEAPONS.includes(k)?' Lv'+powerLv[k]:'')+'！','',k==='charge'?1700:900);SFX.power();
@@ -1160,7 +1272,7 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
   stars.forEach(s=>{s.x-=f.x*dt*190*s.z;s.y-=f.y*dt*190*s.z;
     if(s.x<-4){s.x=W+4;s.y=Math.random()*H;}if(s.x>W+4){s.x=-4;s.y=Math.random()*H;}
     if(s.y>H+4){s.y=-4;s.x=Math.random()*W;}if(s.y<-4){s.y=H+4;s.x=Math.random()*W;}});
-  particles=particles.filter(p=>{p.t+=dt;if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.94;p.vy*=.94;}return p.t<p.life;});
+  particles=particles.filter(p=>{p.t+=dt;if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.94;p.vy*=.94;if(p.vr)p.rot=(p.rot||0)+p.vr*dt;}return p.t<p.life;});
   floaters=floaters.filter(fl=>{fl.t+=dt;fl.y-=44*dt;return fl.t<.9;});
   boomQueue=boomQueue.filter(b=>{b.t-=dt;if(b.t<=0){explode(b.x,b.y,b.big);return false;}return true;});
   shockwaves=shockwaves.filter(sw=>{sw.t+=dt;const k=Math.min(1,sw.t/sw.dur);
@@ -1189,6 +1301,8 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
       if(swept(e.x,e.y,e.r*.78)){sw.hitSet.add(e);sw.hits++;burst(e.x,e.y);SFX.hit();damageEnemy(e,sw.dmg);}});
     obstacles.forEach(o=>{if(o.hp<=0||sw.hitSet.has(o))return;
       if(swept(o.x,o.y,o.r)){sw.hitSet.add(o);sw.hits++;burst(o.x,o.y);SFX.hit();o.hp-=sw.dmg;o.flash=.09;}});
+    [...meteors].forEach(m=>{if(m.dead||sw.hitSet.has(m))return;
+      if(swept(m.x,m.y,m.r*.85)){sw.hitSet.add(m);sw.hits++;burst(m.x,m.y);SFX.hit();damageMeteor(m,sw.dmg);}});
     if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&boss.mode!=='reviving'&&!sw.hitSet.has(boss)&&swept(boss.x,boss.y,boss.r*.85)){
       sw.hitSet.add(boss);sw.hits++;const c=bossCore();burst(c.x,c.y);SFX.hit();
       damageBoss(sw.dmg,false,.02);}
@@ -1201,7 +1315,7 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
   if(state==='ending'){ending.t+=dt;
     if(!ending.roar&&ending.t>END_VICTORY+ending.creditsDur+2.6){ending.roar=true;SFX.roar();}
     if(ending.t>=ending.dur)finishEnding();return;}
-  if(state==='clear'){phaseT+=dt;updateParticlesOnly(dt);
+  if(state==='clear'){phaseT+=dt;updateParticlesOnly(dt);updateMeteors(dt);
     if(phaseT>(stageIdx>=9&&mode!=='endless'?2.4:2.7)){if(mode==='endless'){stageIdx=(stageIdx+1)%10;endlessSeg++;bombs=Math.min(5,bombs+1);refreshHUD();startStage();}
       else if(stageIdx>=9)startEnding();else{stageIdx++;bombs=Math.min(5,bombs+1);refreshHUD();startStage();}}return;}
   if(state!=='playing')return;
@@ -1215,42 +1329,84 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
     spawnT-=dt;const interval=Math.max(.62,1.3-stageIdx*.05-stageProg()*(.31+stageIdx*.01))*DIFF[diff].rate*ramp().spawn;
     if(spawnT<=0){if(enemies.filter(e=>e.active).length<CAP.enemies)wave();spawnT=interval*(0.75+Math.random()*.4);}
     obsT-=dt;if(obsT<=0){spawnObstacle();obsT=Math.max(1.9,3.4-stageIdx*.12)*ramp().spawn*(0.8+Math.random()*.5);}
+    /* meteors: a sparse regular drizzle of mediums/smalls (stage 1 gentlest,
+       later stages and endless a little denser), plus a rare boss-sized
+       large on its own slow timer -- a few per stage, never two at once.
+       Spawning stops for warning/boss; rocks already out just drift away. */
+    meteorT-=dt;
+    if(meteorT<=0){if(meteors.length<13)spawnMeteorFromEdge(Math.random()<.42?'m':'s');
+      meteorT=Math.max(4.6,8.6-stageIdx*.42)*(.75+DIFF[diff].rate*.25)
+        /(mode==='endless'?1+Math.min(.5,endlessSeg*.03):1)*(.75+Math.random()*.5);}
+    largeMeteorT-=dt;
+    if(largeMeteorT<=0){
+      if(!meteors.some(m=>m.size==='l'&&!m.dead)){spawnMeteorFromEdge('l');
+        largeMeteorT=Math.max(27,40-stageIdx*1.4)*(.85+Math.random()*.35);}
+      else largeMeteorT=6;}
     if(!midBanner&&stageProg()>=.5){midBanner=true;banner('敌军编队加强 · 后半程','',1500);}
     if(stageT>stageLen()){phase='warning';phaseT=0;banner('⚠ WARNING ⚠','warn',0);SFX.alarm();setTimeout(()=>SFX.alarm(),650);setMusic('boss',stageIdx);}}
   else if(phase==='warning'){if(phaseT>3){$('banner').hidden=true;phase='boss';phaseT=0;spawnBoss();}}
-  updatePlayer(dt);updateEnemies(dt);updateObstacles(dt);updateBoss(dt);updateBullets(dt);updateCapsules(dt);
+  {const tt=(phase==='boss'||phase==='warning')?.36:1; /* boss arena: terrain pulls back and stays wide */
+   terrScale+=(tt-terrScale)*Math.min(1,dt*1.35);}
+  updatePlayer(dt);updateEnemies(dt);updateObstacles(dt);updateMeteors(dt);updateBoss(dt);updateBullets(dt);updateCapsules(dt);
   enemies=enemies.filter(e=>!e.dead);
-  obstacles=obstacles.filter(o=>{if(o.hp<=0&&!o.dead){o.dead=true;explode(o.x,o.y,!o.turret);addScore(o.turret?600:400,o.x,o.y);
+  obstacles=obstacles.filter(o=>{if(o.hp<=0&&!o.dead){o.dead=true;explode(o.x,o.y,!o.turret);addScore(o.score||500,o.x,o.y);
     if(o.drop)dropCapsule(o.x,o.y);}return !o.dead&&o.x>-160&&o.x<W+160&&o.y>-160&&o.y<H+160;});
 }
 function updateParticlesOnly(dt){/* particles already ticked in update */ }
-function terrainH(pos,side){const amp=stage().terrain*(phase==='boss'?.45:1);
-  if(amp<=0)return 0;
-  return amp*(.52+.34*Math.sin(pos*.006+bgScroll*.011+side*2.3)+.2*Math.sin(pos*.017-bgScroll*.02+side*5.1));}
+function terrainAmp(){return stage().terrain*(stage().vert?2.25:1)*terrScale;}
+function terrainH(pos,side){const amp=terrainAmp(),v=stage().vert;
+  /* depth of solid terrain in from the edge at axis position `pos`.
+     Both waves travel with the scroll (right-to-left horizontal,
+     top-to-bottom vertical) at world speed; the floor term keeps the
+     surface always present and readable, never vanishing to a line. */
+  const sc=bgScroll*(v?-1:1)*1.513;
+  return amp*(.60+.30*Math.sin(pos*.006+sc*.006+side*2.3)
+                 +.17*Math.sin(pos*.0165+sc*.0165+side*5.1));}
+function pointInTerrain(x,y,margin){margin=margin||0;
+  if(!stage().vert)return y-margin<terrainH(x,-1)||y+margin>H-terrainH(x,1);
+  return x-margin<terrainH(y,-1)||x+margin>W-terrainH(y,1);}
+function segDist2(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
+  let t=((px-x1)*dx+(py-y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+  const cx=x1+dx*t,cy=y1+dy*t;return[(px-cx)*(px-cx)+(py-cy)*(py-cy),cx,cy];}
+function terrainSpark(x,y,n){for(let i=0;i<(n||3)&&particles.length<CAP.particles;i++){
+  const a=Math.random()*6.283,sp=70+Math.random()*230;
+  particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.22+Math.random()*.2,
+    r:2+Math.random()*2.2,c:['#ffe9a8','#ffb03a','#ffffff'][i%3]});}}
 function updatePlayer(dt){
   if(player.dead){player.respawnT-=dt;beams=[];
-    if(player.respawnT<=0&&lives>=0){const v=stage().vert;player.x=v?W/2:190;player.y=v?H-150:H/2;
-      player.dead=false;player.invuln=3;player.prevContacts.clear();player.curContacts.clear();seedTrail();ebullets=[];}return;}
+    if(lives<0){player.gameOverT-=dt;if(player.gameOverT<=0)gameOver(false);} /* only ticks while playing this run: pause freezes it, restart/menu (newPlayer) discards it, an extend earned in the window revives instead */
+    else if(player.respawnT<=0){const v=stage().vert;player.x=v?W/2:190;player.y=v?H-150:H/2;
+      player.dead=false;player.invuln=3;player.bvx=0;player.bvy=0;player.terrCd=0;player.prevContacts.clear();player.curContacts.clear();seedTrail();ebullets=[];}return;}
   player.prevContacts=player.curContacts;player.curContacts=new Set();
   player.invuln-=dt;const spd=345+powerLv.speed*64;let mx=0,my=0;
   if(keys.left)mx-=1;if(keys.right)mx+=1;if(keys.up)my-=1;if(keys.down)my+=1;
   if(mx&&my){mx*=.707;my*=.707;}
   player.x+=mx*spd*dt;player.y+=my*spd*dt;
-  if(!mx&&!my&&mouseActive&&mouseTarget&&joy.id===null){
+  if(!mx&&!my&&mouseActive&&mouseTarget&&joy.id===null){ /* mouse follow; 加速 tightens the follow rate and raises the step cap, same as keyboard/joystick (level 0 = old values) */
     const dx=mouseTarget.x-player.x,dy=mouseTarget.y-player.y,dist=Math.hypot(dx,dy);
-    if(dist>1.5){const step=Math.min(dist*(1-Math.exp(-dt*17)),2050*dt);player.x+=dx/dist*step;player.y+=dy/dist*step;}}
+    if(dist>1.5){const step=Math.min(dist*(1-Math.exp(-dt*(17+powerLv.speed*2.6))),(2050+powerLv.speed*310)*dt);player.x+=dx/dist*step;player.y+=dy/dist*step;}}
   if(joy.id!==null&&joy.mag>0){ /* analog stick: push amount = speed, full push outruns keyboard pace for dodging */
     const joySpd=600+powerLv.speed*72;
     player.x+=joy.dx*joy.mag*joySpd*dt;player.y+=joy.dy*joy.mag*joySpd*dt;}
   player.x=Math.max(36,Math.min(W-36,player.x));player.y=Math.max(40,Math.min(H-58,player.y));
-  /* terrain collision */
-  if(stage().terrain>0){
-    if(!stage().vert){const ht=terrainH(player.x,-1),hb=terrainH(player.x,1);
-      if(player.y<ht+16){player.y=ht+16;playerHit('terrainA');}
-      if(player.y>H-hb-16){player.y=H-hb-16;playerHit('terrainB');}}
-    else{const hl=terrainH(player.y,-1),hr=terrainH(player.y,1);
-      if(player.x<hl+16){player.x=hl+16;playerHit('terrainA');}
-      if(player.x>W-hr-16){player.x=W-hr-16;playerHit('terrainB');}}}
+  /* knockback from terrain/protrusion impacts, decaying fast */
+  if(player.bvx||player.bvy){player.x+=player.bvx*dt;player.y+=player.bvy*dt;
+    const dec=Math.exp(-dt*5.2);player.bvx*=dec;player.bvy*=dec;
+    if(Math.abs(player.bvx)<4)player.bvx=0;if(Math.abs(player.bvy)<4)player.bvy=0;}
+  player.terrCd-=dt;
+  /* solid terrain: the core may not enter the surface. A hit costs one
+     shield layer (or a life) and bounces the ship back into the channel;
+     terrCd stops a scrape along the wall from draining layer after layer
+     while the player is still steering out of it. Options never collide. */
+  {const M=14,bounce=350;
+   const hitWall=(key,bx,by)=>{player.bvx=bx;player.bvy=by;terrainSpark(player.x,player.y,7);
+     if(player.terrCd<=0){player.terrCd=.9;playerHit(key);}};
+   if(!stage().vert){const ht=terrainH(player.x,-1),hb=terrainH(player.x,1);
+     if(player.y<ht+M){player.y=ht+M;hitWall('terrainA',0,bounce);}
+     else if(player.y>H-hb-M){player.y=H-hb-M;hitWall('terrainB',0,-bounce);}}
+   else{const hl=terrainH(player.y,-1),hr=terrainH(player.y,1);
+     if(player.x<hl+M){player.x=hl+M;hitWall('terrainA',bounce,0);}
+     else if(player.x>W-hr-M){player.x=W-hr-M;hitWall('terrainB',-bounce,0);}}}
   recordTrail();
   if(Math.random()<.85){const f=fwd();
     particles.push({x:player.x-f.x*54,y:player.y-f.y*54,vx:-f.x*180+(Math.random()-.5)*46,vy:-f.y*180+(Math.random()-.5)*46,t:0,life:.3,r:3.8,c:'#5ec8ff'});}
@@ -1283,7 +1439,7 @@ function updatePlayer(dt){
     if(weapon==='spread')SFX.spread();else SFX.shoot();}
   player.wasFiring=firing;
   if(powerLv.missile>0){player.misT-=dt;
-    if(player.misT<=0&&(enemies.some(e=>e.active)||boss)){player.misT=[0,.52,.4,.3][powerLv.missile];
+    if(player.misT<=0&&(enemies.some(e=>e.active)||meteors.length||boss||obstacles.some(o=>o.turret&&o.hp>0))){player.misT=[0,.52,.4,.3][powerLv.missile];
       const f=fwd(),l=lat();
       [-1,1].forEach(s=>pushBullet({x:player.x+l.x*28*s,y:player.y+l.y*28*s,vx:f.x*280+l.x*190*s,vy:f.y*280+l.y*190*s,
         r:12,dmg:36,kind:'missile',t:0,ang:baseAng()}));}}
@@ -1292,20 +1448,27 @@ function fireLaser(dt){const f=fwd(),lv=powerLv.laser;
   const sources=[{x:player.x,y:player.y,half:7+lv*3.4,dps:250+lv*75,main:true}];
   for(let i=0;i<powerLv.option;i++){const p=optionPos(i);sources.push({x:p.x,y:p.y,half:4.5,dps:(250+lv*75)*.3*optDmgMul()});}
   sources.forEach(s=>{
-    const sx=s.x+f.x*52,sy=s.y+f.y*52;let bestT=1600,hit=null,hitBoss=false,hitObs=null;
+    const sx=s.x+f.x*52,sy=s.y+f.y*52;let bestT=1600,hit=null,hitBoss=false,hitObs=null,hitMet=null;
     enemies.forEach(e=>{if(!e.active||e.dead)return;const rx=e.x-sx,ry=e.y-sy,t=rx*f.x+ry*f.y;
       if(t<0||t>bestT)return;const perp=Math.abs(rx*f.y-ry*f.x);
-      if(perp<e.r*.8+s.half){bestT=t;hit=e;hitBoss=false;hitObs=null;}});
+      if(perp<e.r*.8+s.half){bestT=t;hit=e;hitBoss=false;hitObs=null;hitMet=null;}});
     obstacles.forEach(o=>{const rx=o.x-sx,ry=o.y-sy,t=rx*f.x+ry*f.y;
-      if(t<0||t>bestT)return;const perp=Math.abs(rx*f.y-ry*f.x);
-      if(perp<o.r+s.half){bestT=t;hit=null;hitBoss=false;hitObs=o;}});
+      if(t<0)return;const perp=Math.abs(rx*f.y-ry*f.x),surf=Math.max(0,t-o.r*.72);
+      if(perp<o.r+s.half&&surf<bestT){bestT=surf;hit=null;hitBoss=false;hitObs=o;hitMet=null;}});
+    meteors.forEach(m=>{if(m.dead)return;const rx=m.x-sx,ry=m.y-sy,t=rx*f.x+ry*f.y;
+      if(t<0)return;const perp=Math.abs(rx*f.y-ry*f.x),surf=Math.max(0,t-m.r*.8);
+      if(perp<m.r+s.half&&surf<bestT){bestT=surf;hit=null;hitBoss=false;hitObs=null;hitMet=m;}});
     if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&boss.mode!=='reviving'){const rx=boss.x-sx,ry=boss.y-sy,t=rx*f.x+ry*f.y;
       if(t>0&&t<bestT){const perp=Math.abs(rx*f.y-ry*f.x);
-        if(perp<boss.r*.92+s.half){bestT=t;hit=null;hitBoss=true;hitObs=null;}}}
+        if(perp<boss.r*.92+s.half){bestT=t;hit=null;hitBoss=true;hitObs=null;hitMet=null;}}}
+    /* solid terrain eats the beam: march along it to the first surface */
+    for(let d=24;d<bestT;d+=24){const px=sx+f.x*d,py=sy+f.y*d;
+      if(pointInTerrain(px,py,s.half*.5)){bestT=Math.max(0,d-18);hit=null;hitBoss=false;hitObs=null;hitMet=null;break;}}
     const ex=sx+f.x*bestT,ey=sy+f.y*bestT;
     beams.push({x1:sx,y1:sy,x2:ex,y2:ey,half:s.half,main:!!s.main});
     if(hit)damageEnemy(hit,s.dps*dt);
     else if(hitObs){hitObs.hp-=s.dps*dt;hitObs.flash=.07;}
+    else if(hitMet)damageMeteor(hitMet,s.dps*dt);
     else if(hitBoss){const c=bossCore();damageBoss(s.dps*dt,Math.hypot(c.x-ex,c.y-ey)<70);}
     if(bestT<1500)for(let i=0;i<3&&particles.length<CAP.particles;i++)
       particles.push({x:ex,y:ey,vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*340,t:0,life:.28,r:3,c:'#b6f6ff'});
@@ -1359,13 +1522,42 @@ function updateEnemies(dt){const f=fwd(),l=lat(),dens=DIFF[diff].dens*ramp().den
       if(!['bomber','gunship','beetle'].includes(e.type))killEnemy(e);playerHit(e);}
   });}
 function updateObstacles(dt){const f=fwd(),spd=phase==='boss'?34:118;
-  obstacles.forEach(o=>{o.flash-=dt;o.x-=f.x*spd*dt;o.y-=f.y*spd*dt;
-    if(o.turret&&!player.dead&&o.x>-20&&o.x<W+20&&o.y>-20&&o.y<H+20){o.fireT-=dt;
-      if(o.fireT<=0){const a=aimAng(o.x,o.y);o.aim=a;
-        eShoot(o.x,o.y,a,315);setTimeout(()=>{if(state==='playing')eShoot(o.x,o.y,aimAng(o.x,o.y),315);},130);
-        o.fireT=(2.4-stageIdx*.05)/(DIFF[diff].dens*ramp().dens);}}
-    if(!player.dead&&Math.hypot(o.x-player.x,o.y-player.y)<o.r*.78+player.r)playerHit(o);});}
-function bossAnchor(){const w=boss?boss.w:430;
+  obstacles.forEach(o=>{o.flash-=dt;
+    o.a+=stage().vert?spd*dt:-spd*dt;layoutObstacle(o);
+    if(o.turret&&!player.dead&&o.tx>-20&&o.tx<W+20&&o.ty>-20&&o.ty<H+20){
+      o.fireT-=dt;
+      if(o.fireT<=0){const a=aimAng(o.tx,o.ty);o.aim=a;
+        if(o.blue){eShoot(o.tx,o.ty,a,330,true); /* heavy blue: shockwave cannot clear it */
+          o.fireT=(2.9-o.effIdx*.06)/(DIFF[diff].dens*ramp().dens);}
+        else{eShoot(o.tx,o.ty,a,315);
+          setTimeout(()=>{if(state==='playing'&&o.hp>0)eShoot(o.tx,o.ty,aimAng(o.tx,o.ty),315);},130);
+          o.fireT=(2.4-stageIdx*.05)/(DIFF[diff].dens*ramp().dens);}}
+      if(o.laser){ /* warn line tracks slowly, then the beam locks and fires */
+        if(o.laserState==='idle'){o.laserCd-=dt;
+          if(o.laserCd<=0){o.laserState='warn';o.laserT=.78;o.laserA=aimAng(o.tx,o.ty);SFX.alarm();}}
+        else if(o.laserState==='warn'){o.laserT-=dt;
+          let da=aimAng(o.tx,o.ty)-o.laserA;
+          while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+          o.laserA+=Math.max(-1.15*dt,Math.min(1.15*dt,da));o.aim=o.laserA;
+          if(o.laserT<=0){o.laserState='fire';o.laserT=1.05;}}
+        else{o.laserT-=dt;o.aim=o.laserA;
+          const dx=player.x-o.tx,dy=player.y-o.ty;
+          const along=dx*Math.cos(o.laserA)+dy*Math.sin(o.laserA);
+          const perp=Math.abs(-dx*Math.sin(o.laserA)+dy*Math.cos(o.laserA));
+          if(along>0&&perp<23)playerHit('tlaser'+o.id);
+          if(Math.random()<.6)particles.push({x:o.tx+Math.cos(o.laserA)*560,y:o.ty+Math.sin(o.laserA)*560,
+            vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,t:0,life:.28,r:3.6,c:'#ff9ad5'});
+          if(o.laserT<=0){o.laserState='idle';
+            o.laserCd=Math.max(2.5,4.7-o.effIdx*.24)+Math.random()*1.1;}}}}
+    else if(o.turret&&o.laserState!=='idle'){o.laserState='idle';o.laserCd=1.2;}
+    if(!player.dead){const rad=o.wid*.58+player.r;
+      const[d2,cx,cy]=segDist2(player.x,player.y,o.bx,o.by,o.tx,o.ty);
+      if(d2<rad*rad){let nx=player.x-cx,ny=player.y-cy;const d=Math.hypot(nx,ny);
+        if(d<.01){const l=lat();nx=-l.x*o.side;ny=-l.y*o.side;}
+        else{nx/=d;ny/=d;}
+        player.x=cx+nx*(rad+2);player.y=cy+ny*(rad+2);
+        player.bvx=nx*330;player.bvy=ny*330;terrainSpark(player.x,player.y,7);
+        if(player.terrCd<=0){player.terrCd=.9;playerHit(o);}}}});}function bossAnchor(){const w=boss?boss.w:430;
   return stage().vert?{x:W/2,y:Math.max(190,w*.42)}:{x:W-Math.max(245,w*.44),y:H/2};}
 function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anchor=bossAnchor();
   boss.t+=dt;boss.flash-=dt;boss.modeT+=dt;
@@ -1479,6 +1671,9 @@ function updateBullets(dt){const l=lat();
   pbullets=pbullets.filter(b=>{b.t+=dt;
     if(b.kind==='missile'){let tgt=(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&boss.mode!=='reviving')?boss:null,bd=1e12;
       enemies.forEach(e=>{if(!e.active)return;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<bd){bd=d;tgt=e;}});
+      meteors.forEach(m=>{if(m.dead)return;const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<bd){bd=d;tgt=m;}});
+      obstacles.forEach(o=>{if(!o.turret||o.hp<=0)return;const d=Math.hypot(o.tx-b.x,o.ty-b.y);
+        if(d<bd){bd=d;tgt={x:o.tx,y:o.ty};}}); /* homing missiles hunt the side turrets too */
       if(tgt){const want=Math.atan2(tgt.y-b.y,tgt.x-b.x);let da=want-b.ang;
         while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
         b.ang+=Math.max(-4.8*dt,Math.min(4.8*dt,da));}
@@ -1491,18 +1686,31 @@ function updateBullets(dt){const l=lat();
     if(b.kind==='charge'&&particles.length<CAP.particles)
       particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0,life:.34,r:b.r*.5,c:'#ffd98a'});
     if(b.x<-90||b.x>W+90||b.y<-90||b.y>H+90)return false;
+    /* solid terrain and its protrusions stop every shot, piercing and
+       charge included -- sparks only, nothing shoots through a wall */
+    if(pointInTerrain(b.x,b.y,Math.min(b.r,10)*.6)){terrainSpark(b.x,b.y,3);SFX.hit();return false;}
+    for(const o of obstacles){const rad=o.wid*.58+Math.min(b.r,14);
+      if(segDist2(b.x,b.y,o.bx,o.by,o.tx,o.ty)[0]<rad*rad){
+        terrainSpark(b.x,b.y,4);SFX.hit();
+        if(o.hp!==Infinity){o.hp-=b.dmg;o.flash=.07;}
+        return false;}}
     /* piercing shots (pierce weapon, charge cannon) pass through targets
        but damage each one only ONCE -- without the hitSet they re-applied
        full damage every frame while overlapping a big target, which let a
        single full-charge shot delete a boss outright */
+    for(const m of [...meteors]){if(m.dead||(b.hitSet&&b.hitSet.has(m)))continue;
+      const rr=m.r+b.r,dx=m.x-b.x,dy=m.y-b.y;
+      if(dx*dx+dy*dy<rr*rr){if(b.hitSet)b.hitSet.add(m);damageMeteor(m,b.dmg);SFX.hit();
+        for(let i=0;i<4&&particles.length<CAP.particles;i++)
+          particles.push({shard:true,x:b.x,y:b.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,
+            t:0,life:.34,r:2.2+Math.random()*3,rot:Math.random()*6.283,vr:(Math.random()-.5)*16,c:'#c98a4b'});
+        if(!b.pierce)return false;}}
     for(const e of enemies){if(e.dead||!e.active||(b.hitSet&&b.hitSet.has(e)))continue;
       const rr=e.r*.78+b.r,dx=e.x-b.x,dy=e.y-b.y;
       if(dx*dx+dy*dy<rr*rr){if(b.hitSet)b.hitSet.add(e);damageEnemy(e,b.dmg);SFX.hit();
         for(let i=0;i<4&&particles.length<CAP.particles;i++)
           particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*280,vy:(Math.random()-.5)*280,t:0,life:.28,r:2.6,c:'#ffe9a8'});
         if(!b.pierce)return false;}}
-    for(const o of obstacles){if(o.hp>0&&!(b.hitSet&&b.hitSet.has(o))&&Math.hypot(o.x-b.x,o.y-b.y)<o.r+b.r){
-      if(b.hitSet)b.hitSet.add(o);o.hp-=b.dmg;o.flash=.07;SFX.hit();if(!b.pierce)return false;}}
     if(boss&&boss.mode!=='enter'&&boss.mode!=='dying'&&boss.mode!=='reviving'&&!(b.hitSet&&b.hitSet.has(boss))&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){
       if(b.hitSet)b.hitSet.add(boss);
       const c=bossCore(),crit=Math.hypot(c.x-b.x,c.y-b.y)<52;
@@ -1554,21 +1762,35 @@ function drawBgLayer(img,scroll,alpha,scaleMul){
     let off=(scroll%bw);const hh=Math.max(bh,W*1.06);
     for(let x=off-bw;x<H+bw;x+=bw)ctx.drawImage(img,x,-hh/2,bw,hh);}
   ctx.restore();}
-const THEME_TERRAIN={space:['#141a30','#37c8ff'],bio:['#2a0e1c','#ff5a8a'],mech:['#101826','#ffb03a'],
-  lava:['#200c06','#ff7a2e'],ice:['#0d2036','#7ce7ff'],ruins:['#1c1226','#c792ff']};
-function drawTerrain(){const amp=stage().terrain;if(amp<=0)return;
-  const[fill,edge]=THEME_TERRAIN[stage().theme]||THEME_TERRAIN.mech;
-  [-1,1].forEach(side=>{ctx.beginPath();
-    if(!stage().vert){const yBase=side<0?0:H;
-      ctx.moveTo(-10,yBase);
-      for(let x=-10;x<=W+10;x+=32)ctx.lineTo(x,side<0?terrainH(x,side):H-terrainH(x,side));
-      ctx.lineTo(W+10,yBase);}
-    else{const xBase=side<0?0:W;
-      ctx.moveTo(xBase,-10);
-      for(let y=-10;y<=H+10;y+=32)ctx.lineTo(side<0?terrainH(y,side):W-terrainH(y,side),y);
-      ctx.lineTo(xBase,H+10);}
-    ctx.closePath();ctx.fillStyle=fill;ctx.globalAlpha=.94;ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle=edge;ctx.lineWidth=2.4;ctx.globalAlpha=.75;ctx.stroke();ctx.globalAlpha=1;});}
+const THEME_TERRAIN={ /* fill, deep, rim, accent per theme */
+  space:['#1b2440','#0d1226','#37c8ff','#7d9cc4'],bio:['#3a1226','#200818','#ff5a8a','#ff9ab8'],
+  mech:['#1a2438','#0c1220','#ffb03a','#8fb7e8'],lava:['#33150a','#1c0a04','#ff7a2e','#ffc46b'],
+  ice:['#14304e','#0a1c30','#7ce7ff','#cfeeff'],ruins:['#2a1c40','#170f28','#c792ff','#e3c8ff']};
+function terrainPath(side,inset){ /* surface line pushed `inset` px into the rock */
+  ctx.beginPath();
+  if(!stage().vert){const yBase=side<0?-12:H+12;
+    ctx.moveTo(-14,yBase);
+    for(let x=-14;x<=W+14;x+=16){const d=Math.max(0,terrainH(x,side)-inset);
+      ctx.lineTo(x,side<0?d:H-d);}
+    ctx.lineTo(W+14,yBase);}
+  else{const xBase=side<0?-12:W+12;
+    ctx.moveTo(xBase,-14);
+    for(let y=-14;y<=H+14;y+=16){const d=Math.max(0,terrainH(y,side)-inset);
+      ctx.lineTo(side<0?d:W-d,y);}
+    ctx.lineTo(xBase,H+14);}
+  ctx.closePath();}
+function drawTerrain(){const[fill,deep,rim,accent]=THEME_TERRAIN[stage().theme]||THEME_TERRAIN.mech;
+  [-1,1].forEach(side=>{
+    const g=stage().vert?ctx.createLinearGradient(side<0?0:W,0,side<0?190:W-190,0)
+                        :ctx.createLinearGradient(0,side<0?0:H,0,side<0?170:H-170);
+    g.addColorStop(0,deep);g.addColorStop(1,fill);
+    terrainPath(side,0);ctx.fillStyle=g;ctx.globalAlpha=.97;ctx.fill();ctx.globalAlpha=1;
+    /* strata lines inside the rock so the surface reads as solid ground */
+    [20,44,72].forEach((inset,i)=>{terrainPath(side,inset);
+      ctx.strokeStyle=accent;ctx.globalAlpha=.16-i*.04;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;});
+    /* bright rim exactly on the collision surface */
+    terrainPath(side,0);ctx.strokeStyle=rim;ctx.globalAlpha=.28;ctx.lineWidth=9;ctx.stroke();
+    ctx.globalAlpha=.95;ctx.lineWidth=3.2;ctx.stroke();ctx.globalAlpha=1;});}
 function drawBG(){ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
   drawBgLayer(IMG[stage().bg],bgScroll*.42,.96,1);
   drawBgLayer(IMG[stage().bg],bgScroll*1.05,.26,1.35);
@@ -1578,30 +1800,63 @@ function drawBG(){ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
   stars.forEach(s=>{ctx.globalAlpha=.35+s.z*.6;ctx.fillStyle='#cfe9ff';
     ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,6.29);ctx.fill();});ctx.globalAlpha=1;
   drawTerrain();}
-function drawObstacle(o){ctx.save();ctx.translate(o.x,o.y);
-  if(o.turret){ctx.rotate(o.aim!==undefined?o.aim:baseAng()+Math.PI);
+function drawObstacle(o){const[fill,deep,rim,accent]=THEME_TERRAIN[stage().theme]||THEME_TERRAIN.mech;
+  const dx=o.tx-o.bx,dy=o.ty-o.by,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux;
+  const pt=(along,sideOff)=>[o.bx+ux*along+px*sideOff,o.by+uy*along+py*sideOff];
+  ctx.save();
+  const body=(pts)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+    ctx.closePath();ctx.fillStyle=o.flash>0?'#ffffff':fill;ctx.fill();
+    ctx.strokeStyle=rim;ctx.lineWidth=2.6;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;};
+  if(o.kind==='spike'){ /* long indestructible fang */
+    body([pt(0,-o.wid),pt(L*.55,-o.wid*.42),pt(L,0),pt(L*.55,o.wid*.42),pt(0,o.wid)]);
+    ctx.strokeStyle=accent;ctx.globalAlpha=.55;ctx.lineWidth=2;
+    [.3,.52,.74].forEach(k=>{const a=pt(L*k,-o.wid*(1-k)*.8),b=pt(L*k,o.wid*(1-k)*.8);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
+    ctx.globalAlpha=1;}
+  else if(o.kind==='pillar'){ /* tapered rock column, jagged tip */
+    body([pt(0,-o.wid),pt(L*.7,-o.wid*.62),pt(L*.94,-o.wid*.3),pt(L,o.wid*.08),
+          pt(L*.9,o.wid*.44),pt(L*.62,o.wid*.7),pt(0,o.wid)]);
+    ctx.strokeStyle=accent;ctx.globalAlpha=.5;ctx.lineWidth=2;
+    const c1=pt(L*.18,-o.wid*.3),c2=pt(L*.5,o.wid*.12),c3=pt(L*.82,-o.wid*.18);
+    ctx.beginPath();ctx.moveTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c3[0],c3[1]);ctx.stroke();
+    ctx.globalAlpha=1;}
+  else{ /* turret base rooted in the terrain, head at the tip */
+    body([pt(0,-o.wid),pt(L*.82,-o.wid*.66),pt(L*.82,o.wid*.66),pt(0,o.wid)]);
+    ctx.save();ctx.translate(o.tx,o.ty);ctx.rotate(o.aim||baseAng()+Math.PI);
     ctx.fillStyle=o.flash>0?'#ffffff':'#2c3e5c';ctx.strokeStyle='#ffb03a';ctx.lineWidth=2.4;
-    ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283;const px=Math.cos(a)*34,py=Math.sin(a)*34;
-      i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#16233c';ctx.fillRect(6,-6,40,12);
-    ctx.fillStyle='#ff4757';ctx.beginPath();ctx.arc(0,0,10+Math.sin(time*7)*2,0,6.29);ctx.fill();}
-  else{ctx.rotate(o.rot+time*.12);
-    ctx.fillStyle=o.flash>0?'#ffffff':'#232c42';ctx.strokeStyle='#7d9cc4';ctx.lineWidth=2.4;
-    ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*6.283,rr=o.r*(i%2?.8:1);
-      const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+    ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283;
+      const qx=Math.cos(a)*30,qy=Math.sin(a)*30;i?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy);}
     ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.strokeStyle='rgba(255,176,58,.8)';ctx.beginPath();
-    ctx.moveTo(-o.r*.5,-o.r*.2);ctx.lineTo(0,o.r*.15);ctx.lineTo(o.r*.45,-o.r*.3);ctx.stroke();}
+    ctx.fillStyle='#16233c';ctx.fillRect(4,-6,o.laser?56:42,12);
+    ctx.fillStyle=o.laser?'#ff5ad2':o.blue?'#2e9bff':'#ff4757';
+    ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=o.blue||o.laser?18:0;
+    ctx.beginPath();ctx.arc(0,0,10+Math.sin(time*7)*2,0,6.29);ctx.fill();ctx.shadowBlur=0;
+    ctx.restore();
+    if(o.laser&&o.laserState!=='idle'){const warn=o.laserState==='warn';
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      const ex=o.tx+Math.cos(o.laserA)*1500,ey=o.ty+Math.sin(o.laserA)*1500;
+      ctx.strokeStyle=warn?'rgba(255,60,120,'+(.32+Math.sin(time*26)*.26)+')':'rgba(255,60,160,.32)';
+      ctx.lineWidth=warn?2.2:30;
+      ctx.beginPath();ctx.moveTo(o.tx,o.ty);ctx.lineTo(ex,ey);ctx.stroke();
+      if(!warn){ctx.strokeStyle='rgba(255,190,230,.9)';ctx.lineWidth=11;
+        ctx.beginPath();ctx.moveTo(o.tx,o.ty);ctx.lineTo(ex,ey);ctx.stroke();
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(o.tx,o.ty);ctx.lineTo(ex,ey);ctx.stroke();}
+      ctx.restore();}}
   ctx.restore();
-  if(o.hp<o.maxhp){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(o.x-36,o.y-o.r-16,72,6);
-    ctx.fillStyle='#ffb03a';ctx.fillRect(o.x-36,o.y-o.r-16,72*Math.max(0,o.hp/o.maxhp),6);}}
-function enemySprite(e){const v=stage().vert;
+  if(o.hp!==Infinity&&o.hp<o.maxhp){const bw=72;
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(o.tx-bw/2,o.ty-30,bw,6);
+    ctx.fillStyle='#ffb03a';ctx.fillRect(o.tx-bw/2,o.ty-30,bw*Math.max(0,o.hp/o.maxhp),6);}}function enemySprite(e){const v=stage().vert;
   if(v&&IMG[e.type+'_v'])return{img:IMG[e.type+'_v'],rot:e.rear?Math.PI:0,w:e.w*.92};
   if(v)return{img:IMG[e.type],rot:e.rear?Math.PI/2:-Math.PI/2,w:e.w};
   return{img:IMG[e.type],rot:e.rear?Math.PI:0,w:e.w};}
 function drawParticles(bombLayer){particles.forEach(p=>{if(p.t<0||!!p.bomb!==bombLayer)return;
   const k=Math.max(0,1-p.t/p.life);ctx.save();
-  if(p.smoke){const rr=p.r*(1+(1-k)*.9),gr=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,rr);
+  if(p.shard){ctx.globalAlpha=Math.min(1,k*1.6);ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
+    ctx.fillStyle=p.c;ctx.beginPath();
+    ctx.moveTo(-p.r,-p.r*.55);ctx.lineTo(p.r*.7,-p.r*.8);ctx.lineTo(p.r,p.r*.5);ctx.lineTo(-p.r*.5,p.r*.75);
+    ctx.closePath();ctx.fill();}
+  else if(p.smoke){const rr=p.r*(1+(1-k)*.9),gr=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,rr);
     gr.addColorStop(0,'rgba(112,100,104,'+(.34*k)+')');
     gr.addColorStop(.62,'rgba(96,86,92,'+(.2*k)+')');
     gr.addColorStop(1,'rgba(90,82,88,0)');
@@ -1805,6 +2060,12 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
   drawBombFx();drawParticles(true); /* nuke aftermath behind everything playable */
   const v=stage().vert;
   obstacles.forEach(drawObstacle);
+  meteors.forEach(m=>{if(m.dead)return;
+    ctx.save();if(m.size==='l'){ctx.shadowColor='rgba(255,122,46,.45)';ctx.shadowBlur=34;}
+    drawSprite(IMG['meteor_'+m.size],m.x,m.y,m.w,m.rot,m.flash>0);ctx.restore();
+    if(m.size!=='s'&&m.hp<m.maxhp){const bw=m.size==='l'?196:104,by=Math.max(14,m.y-m.w/2-16);
+      ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(m.x-bw/2,by,bw,7);
+      ctx.fillStyle='#ffb03a';ctx.fillRect(m.x-bw/2,by,bw*Math.max(0,m.hp/m.maxhp),7);}});
   capsules.forEach(c=>{const pu=1+Math.sin(c.t*7)*.15;
     ctx.save();ctx.shadowColor='#ffb03a';ctx.shadowBlur=24;
     drawSprite(IMG.capsule,c.x,c.y,56*pu,c.t*1.4);ctx.restore();});
