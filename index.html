@@ -425,8 +425,17 @@ document.addEventListener('fullscreenchange',()=>{setTimeout(fitCanvas,60);
 const SPRITES=['ship','ship_v','option','option_v','missile','capsule',
  'fighter','interceptor','drone','gunship','bomber','stealth',
  'fighter_v','interceptor_v','drone_v','gunship_v','bomber_v','stealth_v',
- 'eye','beetle','meteor_l','meteor_m','meteor_s','boss_dragon','boss_brain','boss_fort','boss_ice','boss_ruins',
- 'boss_lava','boss_hive','boss_dread','boss_magma','boss_final',
+ 'eye','beetle','meteor_l','meteor_m','meteor_s',
+ 'boss_dragon_f1','boss_dragon_f2','boss_dragon_f3','boss_dragon_f4',
+ 'boss_brain_f1','boss_brain_f2','boss_brain_f3','boss_brain_f4',
+ 'boss_fort_f1','boss_fort_f2','boss_fort_f3','boss_fort_f4',
+ 'boss_ice_f1','boss_ice_f2','boss_ice_f3','boss_ice_f4',
+ 'boss_ruins_f1','boss_ruins_f2','boss_ruins_f3','boss_ruins_f4',
+ 'boss_lava_f1','boss_lava_f2','boss_lava_f3','boss_lava_f4',
+ 'boss_hive_f1','boss_hive_f2','boss_hive_f3','boss_hive_f4',
+ 'boss_dread_f1','boss_dread_f2','boss_dread_f3','boss_dread_f4',
+ 'boss_magma_f1','boss_magma_f2','boss_magma_f3','boss_magma_f4',
+ 'boss_final_f1','boss_final_f2','boss_final_f3','boss_final_f4',
  'bg_space','bg_bio','bg_mech','bg_lava','bg_ice','bg_ruins',
  'terrain_ceil','terrain_ground','terrain_pillar','terrain_island','terrain_metal',
  'horn_up','horn_down','horn_cross','horn_spike','horn_ribs',
@@ -1141,7 +1150,7 @@ const BOSS_HP=[16000,19000,23000,27000,32000,38000,45000,53000,62000,78000];
    on eased triangle oscillators (osc) at different frequencies AND
    phases -- breathing, sway, bob, wing-flap/squash and core glow never
    sync up, so nothing moves like a metronome. On top of the continuous
-   sprite deformation (drawBossSprite) sit the action states: enter rush + roar, idle loop, attack anticipation ->
+   designed frame cycle (drawBossFrames) sit the action states: enter rush + roar, idle loop, attack anticipation ->
    strike -> recovery, hit recoil, low-HP urgency, phase roar, death
    fall. Movement is a damped spring (inertia + overshoot), and the
    body banks into lateral velocity. */
@@ -1166,31 +1175,40 @@ const BOSS_ANIM={ /* breath, sway, bob, flap/squash, glow, spring, tilt, lunge, 
  boss_magma: {kind:'dragon',fps:4.9,br:.20,brA:.022,sw:.07,swA:.070,bob:.14,bobA:15,fl:.50,flA:.060,glow:.55,stiff:4.6,damp:4.2,tilt:.6, atk:42,hit:18},
  boss_final: {kind:'dragon',fps:5.3,br:.24,brA:.026,sw:.09,swA:.090,bob:.18,bobA:16,fl:.65,flA:.060,glow:.6, stiff:7.5,damp:4.8,tilt:.55,atk:40,hit:16}};
 function bossAnim(){return BOSS_ANIM[boss.type]||BOSS_ANIM.boss_fort;}
-/* Boss art: ONE clean, tightly-keyed sprite per boss (no shadow fringe,
-   no aura). Animation is continuous deformation of that single sprite
-   (see drawBossSprite): wings/tentacles undulate strip by strip, so the
-   creature is identical every instant -- no frame jumps, no flashing,
-   no anchor drift. core/mouth are fractions of the sprite canvas where
-   the painted weak point / mouth actually are. */
+/* Boss art: FOUR designed action frames per boss, generated as one
+   coherent sheet (same creature, pose progressing frame to frame:
+   dragon wings up -> sweep -> fold -> rise, fort armour open -> close,
+   titan arms raised -> slam down, dreadnought core charging...), keyed
+   by connected-component flood fill so only the black background is
+   removed -- body stays fully opaque, no black holes, no halo/shadow
+   fringe, neighbour-frame fragments dropped. All four frames share one
+   canvas and registration, so the anchor never drifts. Playback is a
+   ping-pong cycle with crossfade + scale interpolation between poses
+   (drawBossFrames), layered under the procedural breath/sway/bob.
+   core/mouth are fractions of the frame canvas where the painted weak
+   point / mouth actually are. */
 const BOSS_ART={
- boss_dragon:{core:[.34,.52],mouth:[.07,.55]},
- boss_brain: {core:[.19,.46],mouth:[.10,.62]},
- boss_fort:  {core:[.47,.47],mouth:[.16,.52]},
- boss_ice:   {core:[.31,.60],mouth:[.08,.42]},
- boss_ruins: {core:[.47,.46],mouth:[.18,.42]},
- boss_lava:  {core:[.21,.72],mouth:[.07,.66]},
- boss_hive:  {core:[.52,.48],mouth:[.09,.52]},
- boss_dread: {core:[.68,.55],mouth:[.05,.55]},
- boss_magma: {core:[.37,.43],mouth:[.27,.30]},
- boss_final: {core:[.25,.60],mouth:[.16,.42]}};
+ boss_dragon:{core:[.30,.62],mouth:[.08,.50]},
+ boss_brain: {core:[.20,.49],mouth:[.16,.66]},
+ boss_fort:  {core:[.42,.50],mouth:[.08,.55]},
+ boss_ice:   {core:[.30,.68],mouth:[.07,.58]},
+ boss_ruins: {core:[.49,.55],mouth:[.45,.42]},
+ boss_lava:  {core:[.24,.78],mouth:[.06,.72]},
+ boss_hive:  {core:[.42,.52],mouth:[.08,.55]},
+ boss_dread: {core:[.68,.55],mouth:[.04,.55]},
+ boss_magma: {core:[.42,.58],mouth:[.40,.38]},
+ boss_final: {core:[.16,.72],mouth:[.08,.62]}};
 function bossArt(){return BOSS_ART[boss.type]||BOSS_ART.boss_fort;}
 /* drawn size, normalized so the whole body fits the 1280x720 frame in
    both orientations: vertical stages rotate the sprite, so its width
    becomes the on-screen height and is capped tighter */
-function bossDrawSize(){const img=IMG[boss.type];
-  const asp=(img&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:.85;
+function bossFrameImg(n){return IMG[boss.type+'_f'+n];}
+function bossDrawSize(){const img=bossFrameImg(1);
+  const asp=(img&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:1.1;
   let w=boss.w*(boss.revived?1.06:1);
-  if(stage().vert)w=Math.min(w,468);else w=Math.min(w,505/asp);
+  /* vertical stages rotate the frame: its height becomes on-screen
+     width, so cap by both screen dimensions or tall bosses overflow */
+  if(stage().vert)w=Math.min(w,500,660/asp);else w=Math.min(w,560,520/asp);
   return{w,h:w*asp};}
 /* sprite-local fraction -> world point, through the SAME transform the
    sprite was last drawn with (draw centre incl. bob/lift/lunge, sway
@@ -2463,16 +2481,16 @@ function updateSignature(dt){if(!boss.mode.startsWith('sig'))return;
   if(boss.mode==='sigRec'&&boss.modeT>.7){boss.mode='patrol';boss.modeT=0;
     boss.patT=1.2;}}
 function bossAnchor(){const w=boss?boss.w:430;
-  return stage().vert?{x:W/2,y:Math.min(w,468)*.52+8}:{x:W-Math.max(268,w*.52),y:H/2};}
+  if(stage().vert&&boss)return{x:W/2,y:bossDrawSize().w*.5+34};
+  return{x:W-Math.max(268,w*.52),y:H/2};}
 function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anchor=bossAnchor(),A=bossAnim();
   boss.t+=dt;boss.flash-=dt;boss.modeT+=dt;boss.roarT=Math.max(0,(boss.roarT||0)-dt);
   boss.shieldT=Math.max(0,(boss.shieldT||0)-dt);
   boss.hitT+=dt;boss.atkT+=dt;
-  /* continuous deformation phase (radians): wingbeat / tentacle wave.
-     Idle is slow and stately; attacks, charge, laser and revive quicken
-     it, stun/death let it crawl -- speed changes are eased by dt, the
-     pose itself never jumps */
-  {const m=boss.mode,base=A.kind==='mech'?1.5:A.kind==='bio'?1.9:2.55,
+  /* designed-frame phase, in frame steps: ping-pong 1-2-3-4-3-2 at
+     roughly 3 steps/sec idle (mech slower, stately); attacks, charge,
+     laser and revive quicken the cycle, stun/death let it crawl */
+  {const m=boss.mode,base=A.kind==='mech'?2.2:A.kind==='bio'?2.7:3.0,
      rate=base*bossUrgency()*
      (m==='charge'||m==='chargeTele'||m==='laser'||m==='laserWarn'||m.startsWith('sig')?1.4
       :boss.atkT<boss.atkDur?1.2:m==='enter'?1.1:m==='reviving'?1.3
@@ -2798,33 +2816,29 @@ function drawSprite(img,x,y,w,rot,flashIt,hue,alpha,sy,sx){if(!img||!img.complet
   if(alpha!==undefined)ctx.globalAlpha=alpha;
   if(flashIt)ctx.filter='brightness(2.7) saturate(.3)';else if(hue)ctx.filter='hue-rotate('+hue+'deg)';
   ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();}
-/* Continuous boss animation from ONE sprite: the image is drawn in 30
-   horizontal strips, each offset by a travelling sine wave whose weight
-   grows toward the extremities -- dragon wings (top) sweep and spread,
-   bio tentacles (bottom) ripple, mech hulls barely hum. Because every
-   instant is the same artwork deformed smoothly, motion is perfectly
-   continuous: no pose jumps, no flashing, no mismatched frames. */
-function drawBossSprite(img,x,y,w,rot,flashIt,hue,alpha,sy,sx,phase,kind){
-  if(!img||!img.complete||!img.naturalWidth)return;
-  const nw=img.naturalWidth,nh=img.naturalHeight,h=w*nh/nw;
-  ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);
-  ctx.scale(sx===undefined?1:sx,sy===undefined?1:sy);
-  if(alpha!==undefined)ctx.globalAlpha=alpha;
-  if(flashIt)ctx.filter='brightness(2.7) saturate(.3)';
-  else if(hue)ctx.filter='hue-rotate('+hue+'deg)';
-  const N=30,sh=nh/N,dh=h/N,flap=Math.sin(phase);
-  const amp=w*(kind==='mech'?.006:kind==='bio'?.030:.026);
-  for(let i=0;i<N;i++){const yn=(i+.5)/N;
-    const topW=Math.pow(clamp01((.58-yn)/.58),1.6);
-    const botW=Math.pow(clamp01((yn-.55)/.45),1.5);
-    const weight=kind==='bio'?.22+.95*botW+.30*topW
-      :kind==='mech'?.4:.16+topW+.45*botW;
-    const dx=Math.sin(phase-yn*2.6)*amp*weight;
-    const dy=kind==='dragon'?-flap*h*.040*topW+Math.sin(phase-1.2)*h*.012*botW
-      :kind==='bio'?Math.sin(phase-yn*3.1)*h*.015*botW:0;
-    const ww=w*(kind==='dragon'?1+.055*flap*topW:1);
-    ctx.drawImage(img,0,i*sh,nw,sh+1.5,-ww/2+dx,-h/2+i*dh+dy,ww,dh+1.6);}
-  ctx.restore();}
+/* Designed boss frame animation: four poses per boss from one coherent
+   sheet, played ping-pong (1-2-3-4-3-2) so the action cycle -- wingbeat,
+   armour closing, arms slamming, tentacles curling -- flows forward and
+   back without a jump cut. Each pose holds, then crossfades into the
+   next with a slight scale interpolation, so motion reads continuous
+   rather than a slideshow; procedural breath/sway/bob/lunge layer on
+   top at the call site. No halo, no shadow, no strip deformation. */
+const BOSS_SEQ=[1,2,3,4,3,2];
+function drawBossFrames(x,y,w,rot,flashIt,hue,alpha,sy,sx){
+  const steps=((boss.framePh%6)+6)%6,idx=Math.floor(steps),frac=steps-idx;
+  const cur=bossFrameImg(BOSS_SEQ[idx]),nxt=bossFrameImg(BOSS_SEQ[(idx+1)%6]);
+  if(!cur||!cur.complete||!cur.naturalWidth)return;
+  const blend=easeInOut(clamp01((frac-.52)/.48)); /* hold pose, then melt into next */
+  const draw=(img,a,sc)=>{if(a<=0.004||!img||!img.complete||!img.naturalWidth)return;
+    const h=w*img.naturalHeight/img.naturalWidth;
+    ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);
+    ctx.scale((sx===undefined?1:sx)*sc,(sy===undefined?1:sy)*sc);
+    ctx.globalAlpha=(alpha===undefined?1:alpha)*a;
+    if(flashIt)ctx.filter='brightness(2.7) saturate(.3)';
+    else if(hue)ctx.filter='hue-rotate('+hue+'deg)';
+    ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();};
+  draw(cur,1-blend,1+.010*blend);
+  draw(nxt,blend,.990+.010*blend);}
 function drawBgLayer(img,scroll,alpha,scaleMul,filt,yOff){
   if(!img||!img.complete||!img.naturalWidth)return;
   const bh=H*1.24*scaleMul,bw=img.naturalWidth*(bh/img.naturalHeight);
@@ -3456,7 +3470,7 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
        body lifts, wings fold -> settles), so sprite frames and procedural
        motion read as one animal, not a slideshow on a floating card */
     const liftAmp=A.kind==='dragon'?6.5:A.kind==='bio'?3.5:1.6;
-    const lift=Math.sin(boss.framePh)*liftAmp;
+    const lift=Math.sin(boss.framePh*Math.PI/3)*liftAmp; /* rides the 6-step frame cycle */
     const bx2=boss.x-f.x*lunge+l.x*(bob+lift)+jx,by2=boss.y-f.y*lunge+l.y*(bob+lift)+jy;
     const rot=(v?-Math.PI/2:0)+boss.tiltS+sway+fallRot;
     const flashIt=boss.flash>0||(boss.stun>0&&Math.floor(time*16)%2===0);
@@ -3465,13 +3479,12 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
        the boss sprite is presented clean, exactly as keyed. Only the
        small weak-point core marker below carries any glow, and mostly
        while charging an attack. */
-    /* One clean sprite, continuously deformed (drawBossSprite): the
-       same creature every instant, wings/tentacles flowing -- no frame
-       cuts, no crossfade ghosts, no halo/shadow drawn around it */
+    /* four designed action frames, ping-pong with crossfade (see
+       drawBossFrames); body presented clean, no halo/shadow around it */
     {const ds=bossDrawSize();
      boss.drawX=bx2;boss.drawY=by2;boss.drawRot=rot;boss.drawSx=sx;boss.drawSy=sy;
      const bodyAlpha=(boss.mode==='sigTele'&&boss.sigType==='teleport')?.35+.4*Math.abs(osc(time,3.5,.2)):1;
-     drawBossSprite(IMG[boss.type],bx2,by2,ds.w,rot,flashIt,hue,bodyAlpha,sy,sx,boss.framePh,A.kind);}
+     drawBossFrames(bx2,by2,ds.w,rot,flashIt,hue,bodyAlpha,sy,sx);}
     /* mech bosses keep their orbiting drone pods (real sprites);
        organic bosses get no glow orbs -- nothing floats around the body */
     if(boss.type==='boss_fort'||boss.type==='boss_dread'){
