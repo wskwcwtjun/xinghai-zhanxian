@@ -430,7 +430,7 @@ const SPRITES=['ship','ship_v','option','option_v','missile','capsule',
  'bg_space','bg_bio','bg_mech','bg_lava','bg_ice','bg_ruins',
  'terrain_ceil','terrain_ground','terrain_pillar','terrain_island','terrain_metal',
  'horn_up','horn_down','horn_cross','horn_spike','horn_ribs',
- 'boss_dragon_f1','boss_dragon_f2','boss_dragon_f3','boss_dragon_f4','boss_brain_f1','boss_brain_f2','boss_brain_f3','boss_brain_f4','boss_fort_f1','boss_fort_f2','boss_fort_f3','boss_fort_f4','boss_ice_f1','boss_ice_f2','boss_ice_f3','boss_ice_f4','boss_ruins_f1','boss_ruins_f2','boss_ruins_f3','boss_ruins_f4','boss_lava_f1','boss_lava_f2','boss_lava_f3','boss_lava_f4','boss_hive_f1','boss_hive_f2','boss_hive_f3','boss_hive_f4','boss_dread_f1','boss_dread_f2','boss_dread_f3','boss_dread_f4','boss_magma_f1','boss_magma_f2','boss_magma_f3','boss_magma_f4','boss_final_f1','boss_final_f2','boss_final_f3','boss_final_f4',
+ 'boss_dragon_f1','boss_dragon_g1','boss_dragon_f2','boss_dragon_g2','boss_dragon_f3','boss_dragon_g3','boss_dragon_f4','boss_dragon_g4','boss_brain_f1','boss_brain_g1','boss_brain_f2','boss_brain_g2','boss_brain_f3','boss_brain_g3','boss_brain_f4','boss_brain_g4','boss_fort_f1','boss_fort_g1','boss_fort_f2','boss_fort_g2','boss_fort_f3','boss_fort_g3','boss_fort_f4','boss_fort_g4','boss_ice_f1','boss_ice_g1','boss_ice_f2','boss_ice_g2','boss_ice_f3','boss_ice_g3','boss_ice_f4','boss_ice_g4','boss_ruins_f1','boss_ruins_g1','boss_ruins_f2','boss_ruins_g2','boss_ruins_f3','boss_ruins_g3','boss_ruins_f4','boss_ruins_g4','boss_lava_f1','boss_lava_g1','boss_lava_f2','boss_lava_g2','boss_lava_f3','boss_lava_g3','boss_lava_f4','boss_lava_g4','boss_hive_f1','boss_hive_g1','boss_hive_f2','boss_hive_g2','boss_hive_f3','boss_hive_g3','boss_hive_f4','boss_hive_g4','boss_dread_f1','boss_dread_f2','boss_dread_g2','boss_dread_f3','boss_dread_g3','boss_dread_f4','boss_dread_g4','boss_magma_f1','boss_magma_g1','boss_magma_f2','boss_magma_g2','boss_magma_f3','boss_magma_g3','boss_magma_f4','boss_magma_g4','boss_final_f1','boss_final_g1','boss_final_f2','boss_final_g2','boss_final_f3','boss_final_g3','boss_final_f4','boss_final_g4',
  'dragon_fire','dragon_small','dragon_head'];
 const IMG={};let loaded=0;
 SPRITES.forEach(n=>{const im=new Image();im.onload=im.onerror=()=>{if(++loaded===SPRITES.length)document.getElementById('loading').hidden=true;};im.src='assets/sprites/'+n+'.webp';IMG[n]=im;});
@@ -1141,7 +1141,7 @@ const BOSS_HP=[16000,19000,23000,27000,32000,38000,45000,53000,62000,78000];
    Every boss has its own motion temperament. All procedural layers run
    on eased triangle oscillators (osc) at different frequencies AND
    phases -- breathing, sway, bob, wing-flap/squash and core glow never
-   sync up, so nothing moves like a metronome. On top of the 4-frame
+   sync up, so nothing moves like a metronome. On top of the 8-frame
    ping-pong frame animation (cross-faded, never hard-cut) sit the
    action states: enter rush + roar, idle loop, attack anticipation ->
    strike -> recovery, hit recoil, low-HP urgency, phase roar, death
@@ -1155,20 +1155,32 @@ const easeOutBack=(x,k)=>{x=clamp01(x);const c=k||1.70158,u=x-1;return 1+(c+1)*u
 function osc(t,hz,ph){let q=(t*hz+(ph||0))%1;if(q<0)q+=1;
   const tri=q<.5?q*2:2-q*2;return easeInOut(tri)*2-1;} /* eased back-and-forth, dwells at extremes */
 const BOSS_ANIM={ /* fps, breath, sway, bob, flap/squash, glow, spring, tilt, lunge, hit recoil
-   Idle frame rate is a calm 2-2.5fps ping-pong (attacks only nudge it up,
+   Idle frame rate is a calm ~3.4-4.2fps over 8 frames (one sweep ~2s;
+   attacks only nudge it up,
    see updateBoss) and every procedural layer runs at half its old
    frequency -- a huge boss should heave and sway, never twitch. */
- boss_dragon:{kind:'dragon',fps:2.5,br:.22,brA:.020,sw:.08,swA:.075,bob:.16,bobA:13,fl:.55,flA:.045,glow:.5, stiff:7,  damp:4.6,tilt:.5, atk:30,hit:14},
- boss_brain: {kind:'bio',   fps:2.1,br:.16,brA:.045,sw:.10,swA:.040,bob:.19,bobA:10,fl:.30,flA:.060,glow:.32,stiff:4.2,damp:3.4,tilt:.3, atk:18,hit:10},
- boss_fort:  {kind:'mech',  fps:2.2,br:.26,brA:.008,sw:.06,swA:.022,bob:.12,bobA:5, fl:.65,flA:.008,glow:.7, stiff:10, damp:6.5,tilt:.35,atk:22,hit:8},
- boss_ice:   {kind:'dragon',fps:2.0,br:.18,brA:.016,sw:.06,swA:.085,bob:.13,bobA:17,fl:.42,flA:.050,glow:.4, stiff:5,  damp:4.0,tilt:.55,atk:26,hit:12},
- boss_ruins: {kind:'mech',  fps:2.0,br:.14,brA:.006,sw:.05,swA:.030,bob:.09,bobA:6, fl:.45,flA:.006,glow:.3, stiff:3.2,damp:3.6,tilt:.7, atk:34,hit:16},
- boss_lava:  {kind:'dragon',fps:2.5,br:.28,brA:.024,sw:.11,swA:.080,bob:.21,bobA:14,fl:.72,flA:.055,glow:.65,stiff:8,  damp:5.0,tilt:.5, atk:38,hit:14},
- boss_hive:  {kind:'bio',   fps:2.3,br:.32,brA:.050,sw:.13,swA:.050,bob:.24,bobA:11,fl:.48,flA:.070,glow:.45,stiff:5.5,damp:4.0,tilt:.35,atk:20,hit:11},
- boss_dread: {kind:'mech',  fps:2.2,br:.25,brA:.007,sw:.07,swA:.025,bob:.16,bobA:7, fl:.78,flA:.007,glow:.8, stiff:11, damp:7.0,tilt:.4, atk:24,hit:8},
- boss_magma: {kind:'dragon',fps:2.2,br:.20,brA:.022,sw:.07,swA:.070,bob:.14,bobA:15,fl:.50,flA:.060,glow:.55,stiff:4.6,damp:4.2,tilt:.6, atk:42,hit:18},
- boss_final: {kind:'dragon',fps:2.5,br:.24,brA:.026,sw:.09,swA:.090,bob:.18,bobA:16,fl:.65,flA:.060,glow:.6, stiff:7.5,damp:4.8,tilt:.55,atk:40,hit:16}};
+ boss_dragon:{kind:'dragon',fps:4.2,br:.22,brA:.020,sw:.08,swA:.075,bob:.16,bobA:13,fl:.55,flA:.045,glow:.5, stiff:7,  damp:4.6,tilt:.5, atk:30,hit:14},
+ boss_brain: {kind:'bio',   fps:3.5,br:.16,brA:.045,sw:.10,swA:.040,bob:.19,bobA:10,fl:.30,flA:.060,glow:.32,stiff:4.2,damp:3.4,tilt:.3, atk:18,hit:10},
+ boss_fort:  {kind:'mech',  fps:3.7,blend:0.55,br:.26,brA:.008,sw:.06,swA:.022,bob:.12,bobA:5, fl:.65,flA:.008,glow:.7, stiff:10, damp:6.5,tilt:.35,atk:22,hit:8},
+ boss_ice:   {kind:'dragon',fps:3.6,blend:0.5,br:.18,brA:.016,sw:.06,swA:.085,bob:.13,bobA:17,fl:.42,flA:.050,glow:.4, stiff:5,  damp:4.0,tilt:.55,atk:26,hit:12},
+ boss_ruins: {kind:'mech',  fps:3.4,br:.14,brA:.006,sw:.05,swA:.030,bob:.09,bobA:6, fl:.45,flA:.006,glow:.3, stiff:3.2,damp:3.6,tilt:.7, atk:34,hit:16},
+ boss_lava:  {kind:'dragon',fps:4.2,br:.28,brA:.024,sw:.11,swA:.080,bob:.21,bobA:14,fl:.72,flA:.055,glow:.65,stiff:8,  damp:5.0,tilt:.5, atk:38,hit:14},
+ boss_hive:  {kind:'bio',   fps:3.9,blend:0.5,br:.32,brA:.050,sw:.13,swA:.050,bob:.24,bobA:11,fl:.48,flA:.070,glow:.45,stiff:5.5,damp:4.0,tilt:.35,atk:20,hit:11},
+ boss_dread: {kind:'mech',  fps:3.7,br:.25,brA:.007,sw:.07,swA:.025,bob:.16,bobA:7, fl:.78,flA:.007,glow:.8, stiff:11, damp:7.0,tilt:.4, atk:24,hit:8},
+ boss_magma: {kind:'dragon',fps:3.7,br:.20,brA:.022,sw:.07,swA:.070,bob:.14,bobA:15,fl:.50,flA:.060,glow:.55,stiff:4.6,damp:4.2,tilt:.6, atk:42,hit:18},
+ boss_final: {kind:'dragon',fps:4.2,br:.24,brA:.026,sw:.09,swA:.090,bob:.18,bobA:16,fl:.65,flA:.060,glow:.6, stiff:7.5,damp:4.8,tilt:.55,atk:40,hit:16}};
 function bossAnim(){return BOSS_ANIM[boss.type]||BOSS_ANIM.boss_fort;}
+/* 8-frame coherent cycle: key poses f1..f4 with in-between poses g1..g4
+   interleaved (f1->g1->f2->g2->f3->g3->f4->g4), ping-ponged so the motion
+   sweeps out and back without a jump. All frames share one registered
+   canvas per boss (same size + anchor), so nothing pulses or hops.
+   boss_dread_g1 came out undersized and is skipped (7 frames). */
+const BOSS_FRAMES={};
+function bossFrames(type){let s=BOSS_FRAMES[type];
+  if(!s){const base=['f1','g1','f2','g2','f3','g3','f4','g4'];
+    s=BOSS_FRAMES[type]=(type==='boss_dread'?base.filter(x=>x!=='g1'):base)
+      .map(x=>type+'_'+x);}
+  return s;}
 function bossUrgency(){const fr=boss.hp/boss.maxhp;
   return (fr<.3?1.16:fr<.55?1.08:1)*(boss.revived?1.12:1);} /* residual HP: a slight quickening, never a twitch */
 function bossCycle(){if(boss&&boss.revived)
@@ -2436,12 +2448,13 @@ function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anc
   boss.t+=dt;boss.flash-=dt;boss.modeT+=dt;boss.roarT=Math.max(0,(boss.roarT||0)-dt);
   boss.shieldT=Math.max(0,(boss.shieldT||0)-dt);
   boss.hitT+=dt;boss.atkT+=dt;
-  /* frame animation clock: ping-pong 1-2-3-4-3-2, speeds up for attacks,
+  /* frame animation clock: 8-frame ping-pong f1-g1-f2-g2-f3-g3-f4-g4 and
+     back, speeds up for attacks,
      charge, laser, revive and low HP; crawls when stunned/dying */
   {const m=boss.mode,rate=A.fps*bossUrgency()*
      (m==='charge'||m==='chargeTele'||m==='laser'||m==='laserWarn'||m.startsWith('sig')?1.35
       :boss.atkT<boss.atkDur?1.25:m==='enter'?1.1:m==='reviving'?1.3
-      :m==='dying'?.45:boss.stun>0?.3:1); /* idle ~2-2.5fps, attacks ~3fps: stately, not抽风 */
+      :m==='dying'?.45:boss.stun>0?.3:1); /* idle ~4fps over 8 frames, attacks ~5.5fps: stately, not抽风 */
    boss.framePh+=dt*rate;}
   if(boss.mode!=='dying'&&boss.mode!=='enter'){
     const frac=boss.hp/boss.maxhp;
@@ -3330,7 +3343,7 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
        ease-in and the core charges -- readable 预备, then strike */
     const pat=bossCycle()[boss.pat];
     if(boss.mode==='patrol'&&boss.fireT>0&&boss.fireT<.3&&
-       ['ring','barrage','aimed','summon'].includes(pat)){
+       ['ring','barrage','aimed','summon','spiral'].includes(pat)){
       const anti=easeIn(1-boss.fireT/.3);
       lunge-=anti*A.atk*.55;sx*=1-anti*.045;sy*=1+anti*.05;glowCharge=Math.max(glowCharge,anti);}
     /* strike + recovery: fast ease-out lunge, eased return with a small
@@ -3388,7 +3401,12 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
       lunge-=A.hit*dec;sx*=1-.05*dec;sy*=1+.04*dec;
       sway+=Math.sin(hk*9)*.05*dec;
       jx=Math.sin(time*23)*1.6*dec;jy=Math.cos(time*19)*1.3*dec;}
-    const bx2=boss.x-f.x*lunge+l.x*bob+jx,by2=boss.y-f.y*lunge+l.y*bob+jy;
+    /* frame-synced lift: the body rides the frame cycle (wings sweep ->
+       body lifts, wings fold -> settles), so sprite frames and procedural
+       motion read as one animal, not a slideshow on a floating card */
+    const liftAmp=A.kind==='dragon'?6.5:A.kind==='bio'?3.5:1.6;
+    const lift=Math.sin(boss.framePh/(2*bossFrames(boss.type).length-2)*6.283)*liftAmp;
+    const bx2=boss.x-f.x*lunge+l.x*(bob+lift)+jx,by2=boss.y-f.y*lunge+l.y*(bob+lift)+jy;
     const rot=(v?-Math.PI/2:0)+boss.tiltS+sway+fallRot;
     const flashIt=boss.flash>0||(boss.stun>0&&Math.floor(time*16)%2===0);
     const hue=(boss.phase-1)*8+(boss.revived?95:0);
@@ -3409,28 +3427,31 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
     ag.addColorStop(1,'rgba('+auraCol+',0)');
     ctx.fillStyle=ag;ctx.beginPath();ctx.arc(bx2,by2,auraR,0,6.29);ctx.fill();
     ctx.restore();
-    /* 4-frame ping-pong frame animation, cross-faded between frames so
-       poses melt into each other instead of hard-cutting; procedural
-       squash/sway/lunge above ride on top of the frames */
+    /* 8-frame ping-pong frame animation (f/g interleaved, see bossFrames),
+       short cross-fade between frames so poses melt into each other
+       instead of hard-cutting; procedural squash/sway/lunge ride on top */
     ctx.save();ctx.shadowColor=boss.revived?'rgba(176,46,255,.65)'
       :'rgba('+bossKit().aura+',.55)';
     ctx.shadowBlur=boss.revived?44:36;
-    {const seq=[0,1,2,3,2,1],pos=boss.framePh,ii=Math.floor(pos)%6,frac=pos-Math.floor(pos);
-     /* frames are registered (same canvas, body mass + anchor aligned),
-        so a full-interval eased crossfade melts pose into pose like
-        in-between drawings -- smooth motion, never a hard jump cut */
-     const blend=frac<.60?0:easeInOut((frac-.60)/.40)*.88; /* hold the pose, melt only into the next -- no double-image ghost */
-     const drawFrame=(fi,alpha,scaleMul,forceFlash)=>{const img=IMG[boss.type+'_f'+(fi+1)];
+    {const frames=bossFrames(boss.type),n=frames.length,per=2*n-2,
+       pos=boss.framePh,step=Math.floor(pos)%per,frac=pos-Math.floor(pos);
+     const idx=s=>s<n?s:per-s; /* ping-pong: 0..n-1..1, then repeat */
+     /* frames are registered (same canvas, body mass + anchor aligned);
+        hold each pose, then a short eased crossfade into the next --
+        smooth motion, never a hard jump cut or double-image ghost */
+     const b0=A.blend||.65; /* ice/hive melt longer: masks keying flicker */
+     const blend=frac<b0?0:easeInOut((frac-b0)/(1-b0))*.85;
+     const drawFrame=(fi,alpha,scaleMul,forceFlash)=>{const img=IMG[frames[fi]];
        if(!img||!img.complete||!img.naturalWidth)return false;
        const fw=boss.w*1.14*(boss.revived?1.07:1)*(scaleMul||1);
        drawSprite(img,bx2,by2,fw,rot,forceFlash||flashIt,hue,alpha,sy,sx);return true;};
      const bodyAlpha=(boss.mode==='sigTele'&&boss.sigType==='teleport')?.35+.4*Math.abs(osc(time,3.5,.2)):1;
      /* rim light: a slightly larger pale silhouette peeking out from behind
         the body separates the outline from same-coloured backgrounds */
-     drawFrame(seq[ii],.12*bodyAlpha,1.022,true);
-     if(!drawFrame(seq[ii],bodyAlpha))
+     drawFrame(idx(step),.12*bodyAlpha,1.022,true);
+     if(!drawFrame(idx(step),bodyAlpha))
        drawSprite(IMG[boss.type],bx2,by2,boss.w*(boss.revived?1.07:1),rot,flashIt,hue,bodyAlpha,sy,sx);
-     else if(blend>.015)drawFrame(seq[(ii+1)%6],blend*bodyAlpha);}
+     else if(blend>.015)drawFrame(idx((step+1)%per),blend*bodyAlpha);}
     ctx.restore();
     /* orbiting turret pods: angular speed breathes, each pod bobs and
        pulses on its own phase */
