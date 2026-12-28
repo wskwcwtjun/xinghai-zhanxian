@@ -426,16 +426,16 @@ const SPRITES=['ship','ship_v','option','option_v','missile','capsule',
  'fighter','interceptor','drone','gunship','bomber','stealth',
  'fighter_v','interceptor_v','drone_v','gunship_v','bomber_v','stealth_v',
  'eye','beetle','meteor_l','meteor_m','meteor_s',
- 'boss_dragon_f1','boss_dragon_f2','boss_dragon_f3','boss_dragon_f4',
- 'boss_brain_f1','boss_brain_f2','boss_brain_f3','boss_brain_f4',
- 'boss_fort_f1','boss_fort_f2','boss_fort_f3','boss_fort_f4',
- 'boss_ice_f1','boss_ice_f2','boss_ice_f3','boss_ice_f4',
- 'boss_ruins_f1','boss_ruins_f2','boss_ruins_f3','boss_ruins_f4',
- 'boss_lava_f1','boss_lava_f2','boss_lava_f3','boss_lava_f4',
- 'boss_hive_f1','boss_hive_f2','boss_hive_f3','boss_hive_f4',
- 'boss_dread_f1','boss_dread_f2','boss_dread_f3','boss_dread_f4',
- 'boss_magma_f1','boss_magma_f2','boss_magma_f3','boss_magma_f4',
- 'boss_final_f1','boss_final_f2','boss_final_f3','boss_final_f4',
+ 'boss_dragon6_1','boss_dragon6_2','boss_dragon6_3','boss_dragon6_4','boss_dragon6_5','boss_dragon6_6',
+ 'boss_brain6_1','boss_brain6_2','boss_brain6_3','boss_brain6_4','boss_brain6_5','boss_brain6_6',
+ 'boss_fort6_1','boss_fort6_2','boss_fort6_3','boss_fort6_4','boss_fort6_5','boss_fort6_6',
+ 'boss_ice6_1','boss_ice6_2','boss_ice6_3','boss_ice6_4','boss_ice6_5','boss_ice6_6',
+ 'boss_ruins6_1','boss_ruins6_2','boss_ruins6_3','boss_ruins6_4','boss_ruins6_5','boss_ruins6_6',
+ 'boss_lava6_1','boss_lava6_2','boss_lava6_3','boss_lava6_4','boss_lava6_5','boss_lava6_6',
+ 'boss_hive6_1','boss_hive6_2','boss_hive6_3','boss_hive6_4','boss_hive6_5','boss_hive6_6',
+ 'boss_dread6_1','boss_dread6_2','boss_dread6_3','boss_dread6_4','boss_dread6_5','boss_dread6_6',
+ 'boss_magma6_1','boss_magma6_2','boss_magma6_3','boss_magma6_4','boss_magma6_5','boss_magma6_6',
+ 'boss_final6_1','boss_final6_2','boss_final6_3','boss_final6_4','boss_final6_5','boss_final6_6',
  'bg_space','bg_bio','bg_mech','bg_lava','bg_ice','bg_ruins',
  'terrain_ceil','terrain_ground','terrain_pillar','terrain_island','terrain_metal',
  'horn_up','horn_down','horn_cross','horn_spike','horn_ribs',
@@ -1175,40 +1175,43 @@ const BOSS_ANIM={ /* breath, sway, bob, flap/squash, glow, spring, tilt, lunge, 
  boss_magma: {kind:'dragon',fps:4.9,br:.20,brA:.022,sw:.07,swA:.070,bob:.14,bobA:15,fl:.50,flA:.060,glow:.55,stiff:4.6,damp:4.2,tilt:.6, atk:42,hit:18},
  boss_final: {kind:'dragon',fps:5.3,br:.24,brA:.026,sw:.09,swA:.090,bob:.18,bobA:16,fl:.65,flA:.060,glow:.6, stiff:7.5,damp:4.8,tilt:.55,atk:40,hit:16}};
 function bossAnim(){return BOSS_ANIM[boss.type]||BOSS_ANIM.boss_fort;}
-/* Boss art: FOUR designed action frames per boss, generated as one
-   coherent sheet (same creature, pose progressing frame to frame:
-   dragon wings up -> sweep -> fold -> rise, fort armour open -> close,
-   titan arms raised -> slam down, dreadnought core charging...), keyed
-   by connected-component flood fill so only the black background is
-   removed -- body stays fully opaque, no black holes, no halo/shadow
-   fringe, neighbour-frame fragments dropped. All four frames share one
-   canvas and registration, so the anchor never drifts. Playback is a
-   ping-pong cycle with crossfade + scale interpolation between poses
-   (drawBossFrames), layered under the procedural breath/sway/bob.
-   core/mouth are fractions of the frame canvas where the painted weak
-   point / mouth actually are. */
-const BOSS_ART={
- boss_dragon:{core:[.30,.62],mouth:[.08,.50]},
- boss_brain: {core:[.20,.49],mouth:[.16,.66]},
- boss_fort:  {core:[.42,.50],mouth:[.08,.55]},
- boss_ice:   {core:[.30,.68],mouth:[.07,.58]},
- boss_ruins: {core:[.49,.55],mouth:[.45,.42]},
- boss_lava:  {core:[.24,.78],mouth:[.06,.72]},
- boss_hive:  {core:[.42,.52],mouth:[.08,.55]},
- boss_dread: {core:[.68,.55],mouth:[.04,.55]},
- boss_magma: {core:[.42,.58],mouth:[.40,.38]},
- boss_final: {core:[.16,.72],mouth:[.08,.62]}};
+/* Boss art: SIX designed keyframes per boss (boss_<name>6_1..6), one
+   coherent action cycle per boss -- wings high -> sweep down -> fully
+   folded -> rise back to frame 1, armour open -> sealed -> reopen,
+   titan arms raised -> slam down -> raise again -- so frame 6 flows
+   straight into frame 1 with no ping-pong reversal. All six frames
+   share one canvas and registration (body anchored, only the moving
+   parts travel), keyed clean with no halo/shadow fringe. Playback is
+   a straight 1-2-3-4-5-6 loop at ~4fps with a short crossfade between
+   poses (drawBossFrames), layered under the procedural breath/sway/
+   bob. core/mouth are fractions of the frame canvas where the painted
+   weak point / mouth actually are. */
+const BOSS_ART={ /* core/mouth re-measured on the 6-keyframe canvas;
+   scale normalizes each boss's drawn size to its new frame aspect so
+   the whole body (wings up, frame 1) fits the 1280x720 frame */
+ boss_dragon:{core:[.29,.62],mouth:[.12,.56],scale:1.22},
+ boss_brain: {core:[.16,.48],mouth:[.18,.66],scale:1.08},
+ boss_fort:  {core:[.35,.52],mouth:[.30,.52],scale:1.00},
+ boss_ice:   {core:[.32,.80],mouth:[.09,.77],scale:1.05},
+ boss_ruins: {core:[.47,.66],mouth:[.46,.62],scale:1.15},
+ boss_lava:  {core:[.24,.78],mouth:[.08,.72],scale:1.02},
+ boss_hive:  {core:[.41,.42],mouth:[.10,.43],scale:1.00},
+ boss_dread: {core:[.68,.57],mouth:[.06,.55],scale:1.00},
+ boss_magma: {core:[.33,.60],mouth:[.22,.50],scale:1.15},
+ boss_final: {core:[.36,.89],mouth:[.11,.87],scale:1.00}};
 function bossArt(){return BOSS_ART[boss.type]||BOSS_ART.boss_fort;}
 /* drawn size, normalized so the whole body fits the 1280x720 frame in
    both orientations: vertical stages rotate the sprite, so its width
    becomes the on-screen height and is capped tighter */
-function bossFrameImg(n){return IMG[boss.type+'_f'+n];}
+function bossFrameImg(n){return IMG[boss.type+'6_'+n];}
 function bossDrawSize(){const img=bossFrameImg(1);
   const asp=(img&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:1.1;
-  let w=boss.w*(boss.revived?1.06:1);
+  let w=boss.w*(bossArt().scale||1)*(boss.revived?1.06:1);
   /* vertical stages rotate the frame: its height becomes on-screen
-     width, so cap by both screen dimensions or tall bosses overflow */
-  if(stage().vert)w=Math.min(w,500,660/asp);else w=Math.min(w,560,520/asp);
+     width, so cap by both screen dimensions or tall bosses overflow.
+     Caps leave room for bob/lift/lunge so frame 1 (wings fully up,
+     the tallest pose) stays completely in frame */
+  if(stage().vert)w=Math.min(w,500,700/asp);else w=Math.min(w,600,565/asp);
   return{w,h:w*asp};}
 /* sprite-local fraction -> world point, through the SAME transform the
    sprite was last drawn with (draw centre incl. bob/lift/lunge, sway
@@ -2487,13 +2490,14 @@ function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anc
   boss.t+=dt;boss.flash-=dt;boss.modeT+=dt;boss.roarT=Math.max(0,(boss.roarT||0)-dt);
   boss.shieldT=Math.max(0,(boss.shieldT||0)-dt);
   boss.hitT+=dt;boss.atkT+=dt;
-  /* designed-frame phase, in frame steps: ping-pong 1-2-3-4-3-2 at
-     roughly 3 steps/sec idle (mech slower, stately); attacks, charge,
-     laser and revive quicken the cycle, stun/death let it crawl */
-  {const m=boss.mode,base=A.kind==='mech'?2.2:A.kind==='bio'?2.7:3.0,
+  /* designed-frame phase, in frame steps: straight 1-2-3-4-5-6 loop
+     (frame 6 wraps to frame 1, one full action cycle) at ~4fps idle
+     (mech a touch slower, stately); attacks, charge, laser and revive
+     quicken the cycle slightly, stun/death let it crawl */
+  {const m=boss.mode,base=A.kind==='mech'?3.6:A.kind==='bio'?4.0:4.2,
      rate=base*bossUrgency()*
-     (m==='charge'||m==='chargeTele'||m==='laser'||m==='laserWarn'||m.startsWith('sig')?1.4
-      :boss.atkT<boss.atkDur?1.2:m==='enter'?1.1:m==='reviving'?1.3
+     (m==='charge'||m==='chargeTele'||m==='laser'||m==='laserWarn'||m.startsWith('sig')?1.25
+      :boss.atkT<boss.atkDur?1.15:m==='enter'?1.05:m==='reviving'?1.2
       :m==='dying'?.4:boss.stun>0?.25:1);
    boss.framePh+=dt*rate;}
   if(boss.mode!=='dying'&&boss.mode!=='enter'){
@@ -2551,12 +2555,12 @@ function updateBoss(dt){if(!boss)return;const v=stage().vert,f=fwd(),l=lat(),anc
     return;}
   /* patrol target: eased-oscillator lissajous (no sine metronome), bigger
      bosses sway less so they stay on screen, urgency quickens the loop */
-  const swayA=(v?Math.min(380,W/2-boss.w*.34):Math.max(95,225-(boss.w-430)*.38))*(boss.revived?1.16:1);
+  const swayA=(v?Math.min(230,W/2-boss.w*.34):Math.max(95,225-(boss.w-430)*.38))*(boss.revived?1.16:1);
   const urg=bossUrgency(),phSp=(1+(boss.phase-1)*.16+(boss.revived?.3:0))*urg;
   const latOff=osc(boss.t,A.sw*2.1*phSp,.13)*swayA;
   const fwdOff=osc(boss.t,A.sw*3.0*phSp,.57)*76;
   let tx=anchor.x+l.x*latOff+f.x*fwdOff,ty=anchor.y+l.y*latOff+f.y*fwdOff;
-  {const ds=bossDrawSize(),ex=(v?ds.h:ds.w)/2+8,ey=(v?ds.w:ds.h)/2+8;
+  {const ds=bossDrawSize(),ex=(v?ds.h:ds.w)/2+26,ey=(v?ds.w:ds.h)/2+26;
    tx=Math.max(ex,Math.min(W-ex,tx));ty=Math.max(ey,Math.min(H-ey,ty));}
   let stiff=A.stiff,damp=A.damp;
   if(boss.mode==='sigTele'){const k=easeInOut(clamp01(boss.modeT/sigDef().tele)),cat=sigDef().cat;
@@ -2816,19 +2820,19 @@ function drawSprite(img,x,y,w,rot,flashIt,hue,alpha,sy,sx){if(!img||!img.complet
   if(alpha!==undefined)ctx.globalAlpha=alpha;
   if(flashIt)ctx.filter='brightness(2.7) saturate(.3)';else if(hue)ctx.filter='hue-rotate('+hue+'deg)';
   ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();}
-/* Designed boss frame animation: four poses per boss from one coherent
-   sheet, played ping-pong (1-2-3-4-3-2) so the action cycle -- wingbeat,
-   armour closing, arms slamming, tentacles curling -- flows forward and
-   back without a jump cut. Each pose holds, then crossfades into the
-   next with a slight scale interpolation, so motion reads continuous
-   rather than a slideshow; procedural breath/sway/bob/lunge layer on
-   top at the call site. No halo, no shadow, no strip deformation. */
-const BOSS_SEQ=[1,2,3,4,3,2];
+/* Designed boss frame animation: six keyframes per boss forming one
+   complete action cycle, played straight through 1-2-3-4-5-6 and
+   wrapping frame 6 back into frame 1 -- no ping-pong reversal, the
+   pose itself returns to the start. Each pose holds, then a short
+   crossfade melts into the next, so motion reads continuous rather
+   than a slideshow; procedural breath/sway/bob/lunge layer on top at
+   the call site. No halo, no shadow, no strip deformation. */
+const BOSS_SEQ=[1,2,3,4,5,6];
 function drawBossFrames(x,y,w,rot,flashIt,hue,alpha,sy,sx){
   const steps=((boss.framePh%6)+6)%6,idx=Math.floor(steps),frac=steps-idx;
   const cur=bossFrameImg(BOSS_SEQ[idx]),nxt=bossFrameImg(BOSS_SEQ[(idx+1)%6]);
   if(!cur||!cur.complete||!cur.naturalWidth)return;
-  const blend=easeInOut(clamp01((frac-.52)/.48)); /* hold pose, then melt into next */
+  const blend=easeInOut(clamp01((frac-.68)/.32)); /* hold pose, short crossfade into next */
   const draw=(img,a,sc)=>{if(a<=0.004||!img||!img.complete||!img.naturalWidth)return;
     const h=w*img.naturalHeight/img.naturalWidth;
     ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);
@@ -2837,8 +2841,8 @@ function drawBossFrames(x,y,w,rot,flashIt,hue,alpha,sy,sx){
     if(flashIt)ctx.filter='brightness(2.7) saturate(.3)';
     else if(hue)ctx.filter='hue-rotate('+hue+'deg)';
     ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();};
-  draw(cur,1-blend,1+.010*blend);
-  draw(nxt,blend,.990+.010*blend);}
+  draw(cur,1-blend,1+.005*blend);
+  draw(nxt,blend,.995+.005*blend);}
 function drawBgLayer(img,scroll,alpha,scaleMul,filt,yOff){
   if(!img||!img.complete||!img.naturalWidth)return;
   const bh=H*1.24*scaleMul,bw=img.naturalWidth*(bh/img.naturalHeight);
@@ -3287,7 +3291,7 @@ function drawEnding(){if(!ending)return;const t=ending.t;
     const et=t-END_VICTORY-ending.creditsDur;
     ctx.fillStyle='#010208';ctx.fillRect(0,0,W,H);
     endStars(et,.55,4);
-    const img=IMG.boss_final,bw=640;
+    const img=IMG.boss_final6_1,bw=430;
     if(img&&img.complete&&img.naturalWidth){const bh=bw*img.naturalHeight/img.naturalWidth;
       ctx.save();ctx.globalAlpha=.52;ctx.filter='brightness(.3) saturate(.45)';
       ctx.translate(W/2,326+Math.sin(et*.5)*7);ctx.rotate(Math.sin(et*.34)*.035);
@@ -3299,7 +3303,7 @@ function drawEnding(){if(!ending)return;const t=ending.t;
       ctx.fillRect(dx,dy,2+(i%4)*1.7,1.6+(i%3));}
     ctx.restore();
     /* the dragon's eye, left side of the sprite, lights up */
-    const eyeX=W/2-212,eyeY=252+Math.sin(et*.5)*7;
+    const eyeX=W/2-168,eyeY=561+Math.sin(et*.5)*7; /* head, bottom-left of the frame */
     const open=et<2.6?.14+.1*Math.abs(Math.sin(et*7)):Math.min(1,(et-2.6)/.55);
     const blink=(et>5.15&&et<5.42)?.1:1,glow=open*blink;
     if(glow>.02){ctx.save();ctx.globalCompositeOperation='lighter';
@@ -3470,7 +3474,7 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
        body lifts, wings fold -> settles), so sprite frames and procedural
        motion read as one animal, not a slideshow on a floating card */
     const liftAmp=A.kind==='dragon'?6.5:A.kind==='bio'?3.5:1.6;
-    const lift=Math.sin(boss.framePh*Math.PI/3)*liftAmp; /* rides the 6-step frame cycle */
+    const lift=Math.sin(boss.framePh*Math.PI/3)*liftAmp; /* one lift per 6-keyframe cycle */
     const bx2=boss.x-f.x*lunge+l.x*(bob+lift)+jx,by2=boss.y-f.y*lunge+l.y*(bob+lift)+jy;
     const rot=(v?-Math.PI/2:0)+boss.tiltS+sway+fallRot;
     const flashIt=boss.flash>0||(boss.stun>0&&Math.floor(time*16)%2===0);
@@ -3479,7 +3483,7 @@ function render(){if(state==='ending'){drawEnding();return;}ctx.save();
        the boss sprite is presented clean, exactly as keyed. Only the
        small weak-point core marker below carries any glow, and mostly
        while charging an attack. */
-    /* four designed action frames, ping-pong with crossfade (see
+    /* six designed keyframes, straight loop with short crossfade (see
        drawBossFrames); body presented clean, no halo/shadow around it */
     {const ds=bossDrawSize();
      boss.drawX=bx2;boss.drawY=by2;boss.drawRot=rot;boss.drawSx=sx;boss.drawSy=sy;
