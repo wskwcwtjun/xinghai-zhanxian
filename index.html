@@ -346,7 +346,7 @@
         <p><b>胶囊掉落</b>：第 2 关起更慷慨——开局有补给胶囊，编队全灭必掉一颗，精英机和炮台掉落率也更高，攒强化和僚机更快。</p>
 
         <h3>五、关卡、Boss 与模式</h3>
-        <p><b>生命</b>：画面顶部金色「生命」一栏，小战机图标排成一排、后面的 <b>×N</b> 就是还剩几条命（包含当前这架，×1 是最后一命、会变红提醒）。开局简单 7 条、普通 6 条、困难 4 条，每攒满 80000 分奖励 +1 条；命用完才结束。</p>
+        <p><b>生命</b>：画面顶部金色「生命」一栏，小战机图标排成一排、后面的 <b>×N</b> 就是还剩几条命（包含当前这架，×1 是最后一命、会变红提醒）。开局简单 7 条、普通 6 条、困难 4 条，每攒满 80000 分奖励 +1 条，<b>生命上限 10 条</b>（含当前这架，顶部显示 ×10 封顶）；已达上限时奖励命改为 +10000 分。命用完才结束。</p>
         <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。<b>地形是实体的</b>：横版上下、纵版左右都有起伏地表，通道宽窄不断变化，地形里还会伸出<b>岩柱、尖刺和炮塔基座</b>侵入通道。<b>撞上地形或突出物都会受伤</b>——护盾挡一层并把战机弹开，没护盾就掉命；僚机不判碰撞，可以贴墙飞。子弹打在地形上只冒火花、穿不过去；岩柱和炮塔能打碎，尖刺打不碎只能绕开。第一关通道宽敞，越往后越窄、突出物越多；Boss 战时地形会退开留出战场。战机判定点只有核心小圆，擦弹有奖励分。</p>
         <p><b>陨石</b>：各关都会飘来大、中、小三种带熔岩裂纹的陨石，边飘边转（横版从右往左、纵版从上往下）。<b>大型陨石有 Boss 那么大、血很厚</b>，每关只来几次，通道不会被堵死，可以绕开也可以集火打碎——大陨石碎成 2–3 个中型，中型碎成 2 个小型，小型再打就变成碎片消失。子弹、激光、导弹、蓄力炮、冲击波都能打陨石；<b>核弹</b>能清掉中、小陨石，大型陨石则被震碎成中型。撞上陨石会受伤（护盾可挡一层），打碎给分，偶尔还掉能量胶囊。Boss 战期间不再新刷陨石，无尽模式照常刷。</p>
         <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>核弹</b>：每条命 3 颗，死亡复活后重置为 3 颗（不管之前剩几颗），过关不额外补充。白光火球蘑菇云后全屏连环爆炸持续约 3.4 秒，爆炸期间战机照常移动。</p>
@@ -673,6 +673,7 @@ const POWER=[{k:'speed',n:'加速',s:'SPEED'},{k:'spread',n:'散射',s:'SPREAD'}
  {k:'charge',n:'蓄力',s:'CHARGE'},{k:'option',n:'僚机',s:'OPTION'},{k:'shield',n:'护盾',s:'SHIELD'}];
 const WEAPONS=['spread','laser','wave','pierce','charge'];
 const SHIELD_MAX=9; /* shield layer cap; eating past a full bar auto-activates shield (+1) and resets the bar to the start */
+const LIVES_MAX=10; /* life cap including the current ship (HUD x10 max); internal `lives` counts reserve ships, so it caps at LIVES_MAX-1 */
 const CAP={enemies:46,ebullets:470,pbullets:720,particles:760};
 
 let state='title',stageIdx=0,score=0,hiScore=0,lives=DIFF[diff].lives,bombs=3,nextExtend=80000;
@@ -713,7 +714,8 @@ function refreshHUD(){$('hScore').textContent=score.toLocaleString();
   $('hStage').textContent=state==='title'?'—':(mode==='endless'?'无尽 · 第'+endlessSeg+'波':(stageIdx+1)+' / 10');
   $('hTimeWrap').hidden=!(mode==='endless'&&state!=='title');
   $('hTime').textContent=fmtTime(endlessT);
-  const remain=Math.max(0,lives+1); /* lives counts reserve ships; the display includes the current ship, so x1 = last life */
+  if(lives>LIVES_MAX-1)lives=LIVES_MAX-1; /* hard cap from any source: never hold more than LIVES_MAX ships in total */
+  const remain=Math.min(LIVES_MAX,Math.max(0,lives+1)); /* lives counts reserve ships; the display includes the current ship, so x1 = last life, x10 = cap */
   if(refreshHUD._lives!==remain){refreshHUD._lives=remain;
     const icons=$('hLivesIcons');
     icons.innerHTML='<img src="assets/sprites/ship.webp" alt="">'.repeat(remain); /* icon count always equals the xN number */
@@ -727,8 +729,13 @@ function stage(){return STAGES[stageIdx];}
 function fwd(){return stage().vert?{x:0,y:-1}:{x:1,y:0};}
 function lat(){return stage().vert?{x:1,y:0}:{x:0,y:1};}
 function baseAng(){const f=fwd();return Math.atan2(f.y,f.x);}
-function addScore(n,x,y){score+=n;let ext=0;while(score>=nextExtend){nextExtend+=80000;lives++;ext++;} /* one big award can cross several 80000 thresholds: grant every extend owed, never leave a debt */
-  if(ext){banner(ext>1?'生命 +'+ext:'生命 +1','',1400);SFX.power();}
+function addScore(n,x,y){score+=n;let ext=0,capped=0;
+  /* one big award can cross several 80000 thresholds: settle every extend owed, never leave a debt.
+     At the LIVES_MAX cap (incl. current ship) an extend converts to +10000 score instead of a life;
+     the bonus is added inside the loop so it can itself cross the next threshold and be settled too */
+  while(score>=nextExtend){nextExtend+=80000;
+    if(lives+1<LIVES_MAX){lives++;ext++;}else{capped++;score+=10000;}}
+  if(ext||capped){banner((ext?'生命 +'+ext:'')+(ext&&capped?' · ':'')+(capped?'生命已满 +'+(capped*10000)+' 分':''),'',1400);SFX.power();}
   if(x!==undefined&&floaters.length<24)floaters.push({x,y,txt:'+'+n,t:0});refreshHUD();}
 function frontPoint(p,off,base){ /* p: distance travelled in from front edge; off: lateral offset; base: lateral centre 0..1 */
   if(stage().vert)return{x:base*W+off,y:-90+p};
