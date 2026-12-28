@@ -349,7 +349,7 @@
         <p><b>生命</b>：画面顶部金色「生命」一栏，小战机图标排成一排、后面的 <b>×N</b> 就是还剩几条命（包含当前这架，×1 是最后一命、会变红提醒）。开局简单 7 条、普通 6 条、困难 4 条，每攒满 80000 分奖励 +1 条；命用完才结束。</p>
         <p>十关横版与纵版交替，星空 / 生物体内 / 机械要塞 / 熔岩 / 冰原 / 废墟都市，每关一首不同的激情 BGM（快节奏鼓点、贝斯线和琶音拉满），Boss 战切换更紧张的专属曲。第一关节奏舒缓，先熟悉操作和强化；之后逐关加压。<b>地形是实体的</b>：横版上下、纵版左右都有起伏地表，通道宽窄不断变化，地形里还会伸出<b>岩柱、尖刺和炮塔基座</b>侵入通道。<b>撞上地形或突出物都会受伤</b>——护盾挡一层并把战机弹开，没护盾就掉命；僚机不判碰撞，可以贴墙飞。子弹打在地形上只冒火花、穿不过去；岩柱和炮塔能打碎，尖刺打不碎只能绕开。第一关通道宽敞，越往后越窄、突出物越多；Boss 战时地形会退开留出战场。战机判定点只有核心小圆，擦弹有奖励分。</p>
         <p><b>陨石</b>：各关都会飘来大、中、小三种带熔岩裂纹的陨石，边飘边转（横版从右往左、纵版从上往下）。<b>大型陨石有 Boss 那么大、血很厚</b>，每关只来几次，通道不会被堵死，可以绕开也可以集火打碎——大陨石碎成 2–3 个中型，中型碎成 2 个小型，小型再打就变成碎片消失。子弹、激光、导弹、蓄力炮、冲击波都能打陨石；<b>核弹</b>能清掉中、小陨石，大型陨石则被震碎成中型。撞上陨石会受伤（护盾可挡一层），打碎给分，偶尔还掉能量胶囊。Boss 战期间不再新刷陨石，无尽模式照常刷。</p>
-        <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>核弹</b>：白光火球蘑菇云后全屏连环爆炸持续约 3.4 秒，爆炸期间战机照常移动。</p>
+        <p><b>每关 Boss 都不一样</b>：绯红龙首→生物脑核→要塞核心→极光冰龙王→废墟泰坦→熔火巨龙→血肉巢后→轨道无畏舰→炼狱魔君→星骸君王，体型、血量和招式逐关升级，最终关四阶段，而且星骸君王打到濒死会<b>真身觉醒</b>：清屏咆哮、血条回满、变成四路激光（残血时五路）加全蓝弹的狂暴形态，第二条命打完才算真死，等于血量翻倍。Boss 会巡游、冲锋、召唤、螺旋弹幕、激光横扫，核心闪烁处是弱点，打中暴击。<b>核弹</b>：每条命 3 颗，死亡复活后重置为 3 颗（不管之前剩几颗），过关不额外补充。白光火球蘑菇云后全屏连环爆炸持续约 3.4 秒，爆炸期间战机照常移动。</p>
         <p><b>通关后有电影片尾</b>：胜利飞行、滚动制作字幕和片尾彩蛋，看完显示总分和再来一局按钮；动画中点击画面或按任意键可跳过。无尽模式不触发片尾。</p>
         <p><b>无尽模式</b>：主菜单可选。十关主题与横纵版轮换，每 75 秒出一只 Boss（10 个 Boss 轮换、逐轮增强），敌机密度、血量和弹幕随存活时间无限递增；顶部显示存活时间与波次，有专属最高分，强化 / 僚机 / 护盾 / 核弹规则与故事模式一致。打到撑不住为止。</p>
       </div>
@@ -1316,8 +1316,8 @@ function update(dt){time+=dt;bgScroll+=dt*(phase==='boss'?30:78);
     if(!ending.roar&&ending.t>END_VICTORY+ending.creditsDur+2.6){ending.roar=true;SFX.roar();}
     if(ending.t>=ending.dur)finishEnding();return;}
   if(state==='clear'){phaseT+=dt;updateParticlesOnly(dt);updateMeteors(dt);
-    if(phaseT>(stageIdx>=9&&mode!=='endless'?2.4:2.7)){if(mode==='endless'){stageIdx=(stageIdx+1)%10;endlessSeg++;bombs=Math.min(5,bombs+1);refreshHUD();startStage();}
-      else if(stageIdx>=9)startEnding();else{stageIdx++;bombs=Math.min(5,bombs+1);refreshHUD();startStage();}}return;}
+    if(phaseT>(stageIdx>=9&&mode!=='endless'?2.4:2.7)){if(mode==='endless'){stageIdx=(stageIdx+1)%10;endlessSeg++;startStage();}
+      else if(stageIdx>=9)startEnding();else{stageIdx++;startStage();}}return;} /* clearing a stage does not refill nukes; only a fresh life resets them to 3 */
   if(state!=='playing')return;
   stageT+=dt;phaseT+=dt;
   if(mode==='endless'){endlessT+=dt;const sec=Math.floor(endlessT);
@@ -1376,7 +1376,8 @@ function updatePlayer(dt){
   if(player.dead){player.respawnT-=dt;beams=[];
     if(lives<0){player.gameOverT-=dt;if(player.gameOverT<=0)gameOver(false);} /* only ticks while playing this run: pause freezes it, restart/menu (newPlayer) discards it, an extend earned in the window revives instead */
     else if(player.respawnT<=0){const v=stage().vert;player.x=v?W/2:190;player.y=v?H-150:H/2;
-      player.dead=false;player.invuln=3;player.bvx=0;player.bvy=0;player.terrCd=0;player.prevContacts.clear();player.curContacts.clear();seedTrail();ebullets=[];}return;}
+      player.dead=false;player.invuln=3;player.bvx=0;player.bvy=0;player.terrCd=0;player.prevContacts.clear();player.curContacts.clear();seedTrail();ebullets=[];
+      bombs=3;refreshHUD(); /* every life starts with 3 nukes: respawn resets the count whatever was left */}return;}
   player.prevContacts=player.curContacts;player.curContacts=new Set();
   player.invuln-=dt;const spd=345+powerLv.speed*64;let mx=0,my=0;
   if(keys.left)mx-=1;if(keys.right)mx+=1;if(keys.up)my-=1;if(keys.down)my+=1;
