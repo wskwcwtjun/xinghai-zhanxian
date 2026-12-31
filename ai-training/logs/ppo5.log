@@ -1,0 +1,25 @@
+resumed PPO iter 90 totalSteps 1878218
+iter 90 steps=1901393 eps=20 epRet=-118 kills=139 dmg=85591 deaths=1.25 bombs=4.05 caps=0.50 clears=0.10 pLives=1.90 polL=-0.008 valL=2.35 ent=2.09 kl=0.0097 clip=8.2% std=0.29,0.26,0.34,0.41,0.38,0.40 56.9s
+iter 91 steps=1923341 eps=20 epRet=-49 kills=145 dmg=88795 deaths=1.40 bombs=4.25 caps=1.20 clears=0.20 pLives=2.25 polL=-0.008 valL=1.90 ent=1.96 kl=0.0086 clip=6.2% std=0.28,0.26,0.35,0.41,0.38,0.40 49.2s
+iter 92 steps=1945166 eps=20 epRet=-89 kills=121 dmg=88295 deaths=1.25 bombs=3.85 caps=1.25 clears=0.15 pLives=2.10 polL=-0.009 valL=1.91 ent=1.96 kl=0.0092 clip=6.4% std=0.29,0.26,0.35,0.41,0.38,0.40 50.9s
+iter 93 steps=1966828 eps=20 epRet=-127 kills=143 dmg=79564 deaths=1.45 bombs=4.10 caps=1.45 clears=0.10 pLives=2.10 polL=-0.008 valL=2.06 ent=1.94 kl=0.0075 clip=5.3% std=0.28,0.26,0.35,0.41,0.38,0.40 46.6s
+iter 94 steps=1988144 eps=20 epRet=42 kills=103 dmg=63828 deaths=1.00 bombs=3.45 caps=1.10 clears=0.20 pLives=2.50 polL=-0.006 valL=1.66 ent=1.92 kl=0.0085 clip=5.9% std=0.28,0.26,0.35,0.41,0.38,0.40 48.2s
+iter 95 steps=2010077 eps=20 epRet=-59 kills=120 dmg=71228 deaths=1.45 bombs=3.10 caps=0.60 clears=0.15 pLives=2.35 polL=-0.008 valL=1.57 ent=1.96 kl=0.0084 clip=5.9% std=0.28,0.26,0.34,0.41,0.38,0.40 49.5s
+iter 96 steps=2030704 eps=20 epRet=84 kills=84 dmg=58307 deaths=0.85 bombs=2.90 caps=1.40 clears=0.35 pLives=2.80 polL=-0.006 valL=1.69 ent=2.06 kl=0.0073 clip=5.7% std=0.28,0.26,0.34,0.41,0.38,0.40 43.0s
+iter 97 steps=2052493 eps=20 epRet=-57 kills=129 dmg=87874 deaths=1.20 bombs=4.20 caps=0.80 clears=0.15 pLives=2.15 polL=-0.008 valL=2.37 ent=1.96 kl=0.0077 clip=6.4% std=0.28,0.26,0.34,0.41,0.38,0.40 52.3s
+iter 98 steps=2073826 eps=20 epRet=-93 kills=153 dmg=81697 deaths=1.55 bombs=3.55 caps=0.90 clears=0.10 pLives=2.00 polL=-0.010 valL=2.60 ent=2.08 kl=0.0107 clip=7.2% std=0.28,0.26,0.34,0.41,0.38,0.40 58.4s
+iter 99 steps=2094621 eps=20 epRet=118 kills=56 dmg=66911 deaths=0.35 bombs=2.50 caps=0.50 clears=0.40 pLives=2.70 polL=-0.005 valL=1.42 ent=1.91 kl=0.0080 clip=5.6% std=0.28,0.26,0.34,0.41,0.38,0.40 41.3s
+  eval fitness=8 [k64 dmg9050 d0 pLives3 bossHp0.00 bombs0 caps0] [k0 dmg61088 d1 pLives1 bossHp0.02 bombs2 caps0] [k0 dmg123307 d1 pLives1 bossHp0.21 bombs2 caps0] [k198 dmg98209 d2 pLives2 bossHp0.00 CLEAR bombs3 caps1] [k155 dmg50417 d1 pLives4 bossHp0.00 CLEAR bombs1 caps0]
+  new best eval, saved ppo-best.json
+iter 100 steps=2116811 eps=20 epRet=23 kills=125 dmg=78017 deaths=1.35 bombs=3.55 caps=0.80 clears=0.20 pLives=2.30 polL=-0.008 valL=1.65 ent=1.98 kl=0.0074 clip=6.0% std=0.28,0.26,0.34,0.41,0.38,0.40 46.6s
+iter 101 steps=2138716 eps=20 epRet=-71 kills=156 dmg=79882 deaths=1.65 bombs=4.30 caps=1.65 clears=0.15 pLives=2.05 polL=-0.009 valL=2.34 ent=1.93 kl=0.0086 clip=6.2% std=0.28,0.26,0.34,0.41,0.38,0.40 46.9s
+iter 102 steps=2160694 eps=20 epRet=41 kills=122 dmg=78102 deaths=1.30 bombs=4.10 caps=1.15 clears=0.20 pLives=2.50 polL=-0.009 valL=1.95 ent=1.96 kl=0.0056 clip=4.9% std=0.28,0.26,0.34,0.41,0.38,0.40 48.3s
+iter 103 steps=2182356 eps=20 epRet=-25 kills=99 dmg=63346 deaths=1.10 bombs=3.60 caps=1.05 clears=0.25 pLives=2.30 polL=-0.008 valL=1.63 ent=1.94 kl=0.0070 clip=5.9% std=0.28,0.26,0.34,0.41,0.38,0.40 49.5s
+iter 104 steps=2204061 eps=20 epRet=27 kills=98 dmg=77204 deaths=0.85 bombs=3.50 caps=0.50 clears=0.25 pLives=2.45 polL=-0.006 valL=1.96 ent=1.95 kl=0.0083 clip=5.7% std=0.28,0.26,0.34,0.41,0.38,0.40 45.8s
+iter 105 steps=2225899 eps=20 epRet=-79 kills=101 dmg=81874 deaths=1.05 bombs=3.65 caps=0.75 clears=0.20 pLives=2.05 polL=-0.009 valL=1.89 ent=1.95 kl=0.0063 clip=5.6% std=0.28,0.26,0.34,0.41,0.38,0.40 42.3s
+iter 106 steps=2248279 eps=20 epRet=-38 kills=126 dmg=83885 deaths=1.30 bombs=3.85 caps=1.00 clears=0.15 pLives=2.15 polL=-0.008 valL=1.88 ent=1.98 kl=0.0074 clip=5.6% std=0.28,0.26,0.34,0.41,0.38,0.40 46.6s
+iter 107 steps=2269591 eps=20 epRet=21 kills=121 dmg=79408 deaths=1.10 bombs=3.80 caps=0.50 clears=0.15 pLives=2.70 polL=-0.008 valL=1.76 ent=1.89 kl=0.0092 clip=5.9% std=0.28,0.26,0.34,0.41,0.38,0.40 49.2s
+iter 108 steps=2290861 eps=20 epRet=-13 kills=107 dmg=66479 deaths=1.20 bombs=3.40 caps=0.80 clears=0.25 pLives=2.40 polL=-0.003 valL=1.89 ent=1.89 kl=0.0113 clip=7.2% std=0.28,0.26,0.34,0.41,0.38,0.40 39.0s
+iter 109 steps=2311906 eps=20 epRet=-16 kills=136 dmg=79583 deaths=1.25 bombs=4.00 caps=1.60 clears=0.15 pLives=2.35 polL=-0.008 valL=2.22 ent=2.05 kl=0.0063 clip=5.8% std=0.28,0.26,0.34,0.41,0.38,0.40 45.3s
+  eval fitness=482 [k53 dmg6232 d0 pLives3 bossHp0.00 bombs0 caps0] [k0 dmg62617 d0 pLives2 bossHp0.00 bombs3 caps0] [k0 dmg124511 d1 pLives1 bossHp0.20 bombs2 caps0] [k180 dmg110997 d3 pLives4 bossHp0.00 CLEAR bombs3 caps3] [k153 dmg58795 d0 pLives4 bossHp0.00 CLEAR bombs2 caps0]
+  new best eval, saved ppo-best.json

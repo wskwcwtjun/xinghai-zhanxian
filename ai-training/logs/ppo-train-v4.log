@@ -1,0 +1,21 @@
+resumed PPO iter 170 totalSteps 3446641
+iter 170 steps=3464701 eps=23 epRet=-526 kills=58 dmg=26484 deaths=1.13 bombs=3.70 caps=0.70 clears=0.09 pLives=0.91 polL=-0.011 valL=1.85 ent=1.88 kl=0.0095 clip=7.9% std=0.28,0.26,0.34,0.41,0.36,0.40 43.6s
+iter 171 steps=3484715 eps=21 epRet=-560 kills=74 dmg=24863 deaths=1.62 bombs=3.90 caps=1.14 clears=0.10 pLives=0.90 polL=-0.010 valL=1.59 ent=1.86 kl=0.0068 clip=6.0% std=0.28,0.26,0.34,0.41,0.36,0.40 49.2s
+iter 172 steps=3503262 eps=21 epRet=-545 kills=75 dmg=28583 deaths=1.33 bombs=4.71 caps=1.19 clears=0.10 pLives=1.05 polL=-0.011 valL=1.45 ent=1.92 kl=0.0105 clip=6.9% std=0.28,0.26,0.34,0.41,0.36,0.40 44.7s
+iter 173 steps=3523945 eps=20 epRet=-656 kills=91 dmg=31160 deaths=1.75 bombs=4.80 caps=1.00 clears=0.05 pLives=0.80 polL=-0.008 valL=1.58 ent=1.92 kl=0.0085 clip=5.6% std=0.28,0.26,0.35,0.41,0.36,0.40 44.4s
+iter 174 steps=3541501 eps=24 epRet=-528 kills=64 dmg=24033 deaths=1.29 bombs=3.08 caps=1.08 clears=0.00 pLives=0.79 polL=-0.004 valL=1.70 ent=1.80 kl=0.0120 clip=7.4% std=0.28,0.26,0.35,0.41,0.36,0.40 38.2s
+iter 175 steps=3561739 eps=20 epRet=-691 kills=74 dmg=35139 deaths=1.65 bombs=5.55 caps=0.90 clears=0.00 pLives=0.75 polL=-0.010 valL=1.84 ent=1.89 kl=0.0068 clip=6.5% std=0.28,0.26,0.35,0.41,0.36,0.40 53.2s
+iter 176 steps=3580599 eps=21 epRet=-566 kills=64 dmg=31612 deaths=1.43 bombs=4.33 caps=1.14 clears=0.10 pLives=1.14 polL=-0.010 valL=1.72 ent=1.96 kl=0.0086 clip=6.1% std=0.28,0.26,0.35,0.41,0.36,0.40 43.2s
+iter 177 steps=3599220 eps=21 epRet=-409 kills=50 dmg=27412 deaths=0.86 bombs=3.33 caps=1.05 clears=0.14 pLives=1.14 polL=-0.008 valL=1.62 ent=1.98 kl=0.0071 clip=6.4% std=0.28,0.26,0.35,0.41,0.36,0.40 39.4s
+iter 178 steps=3619236 eps=22 epRet=-476 kills=72 dmg=28106 deaths=1.18 bombs=3.91 caps=1.14 clears=0.09 pLives=1.00 polL=-0.010 valL=2.25 ent=1.89 kl=0.0070 clip=5.5% std=0.28,0.26,0.35,0.41,0.36,0.40 44.8s
+iter 179 steps=3638384 eps=20 epRet=-585 kills=102 dmg=28398 deaths=1.20 bombs=5.20 caps=1.25 clears=0.05 pLives=0.75 polL=-0.013 valL=2.34 ent=2.00 kl=0.0136 clip=7.4% std=0.28,0.26,0.35,0.41,0.36,0.40 41.4s
+  eval fitness=-2044 [k42 dmg3118 d0 pLives2 bossHp0.00 bombs0 caps0] [k0 dmg19186 d1 pLives0 bossHp0.59 bombs2 caps0] [k0 dmg33629 d0 pLives0 bossHp0.71 bombs2 caps0] [k134 dmg65291 d4 pLives1 bossHp0.12 bombs6 caps0] [k123 dmg36759 d1 pLives2 bossHp0.00 CLEAR bombs3 caps3] [k83 dmg9576 d2 pLives1 bossHp0.00 bombs1 caps3] [k75 dmg7122 d1 pLives1 bossHp0.00 bombs0 caps0]
+  new best eval, saved ppo-best.json
+iter 180 steps=3658435 eps=20 epRet=-543 kills=61 dmg=29287 deaths=1.35 bombs=4.55 caps=0.80 clears=0.15 pLives=1.30 polL=-0.008 valL=1.93 ent=1.88 kl=0.0099 clip=6.7% std=0.28,0.26,0.35,0.41,0.36,0.40 43.3s
+iter 181 steps=3676466 eps=21 epRet=-454 kills=67 dmg=25976 deaths=1.00 bombs=3.95 caps=1.43 clears=0.14 pLives=0.95 polL=-0.011 valL=1.77 ent=1.89 kl=0.0084 clip=5.7% std=0.28,0.26,0.35,0.41,0.36,0.40 36.7s
+iter 182 steps=3694815 eps=23 epRet=-564 kills=58 dmg=28247 deaths=1.22 bombs=3.87 caps=1.00 clears=0.00 pLives=0.91 polL=-0.011 valL=2.00 ent=1.90 kl=0.0090 clip=6.0% std=0.28,0.26,0.35,0.41,0.36,0.40 44.3s
+iter 183 steps=3714042 eps=21 epRet=-546 kills=76 dmg=31356 deaths=1.43 bombs=4.62 caps=1.14 clears=0.10 pLives=0.81 polL=-0.009 valL=1.82 ent=1.99 kl=0.0081 clip=7.1% std=0.28,0.26,0.35,0.41,0.36,0.40 41.6s
+iter 184 steps=3733899 eps=25 epRet=-422 kills=61 dmg=27293 deaths=1.24 bombs=3.52 caps=0.84 clears=0.04 pLives=1.52 polL=-0.011 valL=2.12 ent=1.85 kl=0.0073 clip=5.3% std=0.28,0.26,0.35,0.41,0.36,0.40 42.2s
+iter 185 steps=3752119 eps=22 epRet=-542 kills=78 dmg=29390 deaths=1.36 bombs=4.32 caps=0.91 clears=0.09 pLives=0.86 polL=-0.009 valL=2.05 ent=1.88 kl=0.0072 clip=5.8% std=0.28,0.26,0.35,0.41,0.36,0.40 37.2s
+iter 186 steps=3773037 eps=20 epRet=-508 kills=79 dmg=35963 deaths=1.25 bombs=4.70 caps=0.75 clears=0.15 pLives=1.30 polL=-0.008 valL=1.38 ent=1.96 kl=0.0088 clip=7.2% std=0.28,0.25,0.35,0.41,0.36,0.40 45.5s
+iter 187 steps=3790515 eps=23 epRet=-565 kills=72 dmg=28501 deaths=1.39 bombs=4.09 caps=1.09 clears=0.04 pLives=0.83 polL=-0.009 valL=2.29 ent=1.78 kl=0.0085 clip=5.0% std=0.28,0.25,0.35,0.41,0.36,0.40 39.1s

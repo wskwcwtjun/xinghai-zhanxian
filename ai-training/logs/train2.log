@@ -1,0 +1,48 @@
+resumed phase2 at gen 69 params 14814
+gen 69 mean=-695.6 best=420.6 kills=170.6 dmg=74778 hits=4.3 deaths=1.14 steals=0.04 bombs=0.64 caps=1.46 clears=0.18 pLives=1.18 cfg=[tail4/s2] 40.4s
+gen 70 mean=-599.3 best=-48.6 kills=39.2 dmg=36797 hits=3.2 deaths=0.21 steals=0.00 bombs=0.14 caps=0.21 clears=0.00 pLives=4.04 cfg=[wave4/s1,boss4/s1] 29.4s
+gen 71 mean=-1051.7 best=-334.0 kills=219.1 dmg=75810 hits=5.2 deaths=1.43 steals=0.04 bombs=1.57 caps=2.07 clears=0.00 pLives=0.89 cfg=[tail4/s2] 46.6s
+gen 72 mean=-400.3 best=-116.2 kills=29.3 dmg=68720 hits=2.9 deaths=0.64 steals=0.00 bombs=0.61 caps=0.11 clears=0.00 pLives=3.96 cfg=[wave2/s1,boss8/s1] 21.3s
+gen 73 mean=-1016.0 best=37.9 kills=450.8 dmg=103807 hits=8.7 deaths=2.75 steals=0.18 bombs=3.61 caps=3.93 clears=0.00 pLives=0.50 cfg=[tail7/s1] 43.0s
+gen 74 mean=-786.4 best=-487.0 kills=63.6 dmg=52803 hits=2.7 deaths=0.39 steals=0.00 bombs=0.71 caps=0.11 clears=0.00 pLives=3.61 cfg=[wave6/s0,boss5/s1] 27.1s
+gen 75 mean=-1094.3 best=-68.3 kills=424.8 dmg=101448 hits=8.4 deaths=2.64 steals=0.21 bombs=3.86 caps=3.68 clears=0.00 pLives=0.32 cfg=[tail7/s1] 47.6s
+  eval center fitness=-3656.6 [k65 dmg6881 hit0 d0 pLives2 bossHp0.00 bombs1 caps0] [k0 dmg31935 hit2 d0 pLives1 bossHp0.49 bombs0 caps0] [k0 dmg79170 hit3 d1 pLives1 bossHp0.59 bombs0 caps0] [k309 dmg66676 hit9 d3 pLives1 bossHp0.58 bombs2 caps3]
+gen 76 mean=-726.5 best=-139.8 kills=87.4 dmg=52701 hits=2.9 deaths=0.29 steals=0.00 bombs=1.46 caps=0.39 clears=0.00 pLives=3.96 cfg=[wave9/s1,boss7/s1] 40.2s
+gen 77 mean=-370.2 best=726.3 kills=180.1 dmg=68813 hits=3.5 deaths=0.86 steals=0.00 bombs=3.29 caps=1.29 clears=0.18 pLives=1.54 cfg=[tail3/s1] 41.8s
+gen 78 mean=-846.7 best=-280.0 kills=14.8 dmg=43064 hits=2.0 deaths=0.32 steals=0.04 bombs=1.79 caps=0.07 clears=0.00 pLives=3.96 cfg=[wave0/s0,boss5/s1] 19.4s
+gen 79 mean=-735.8 best=24.7 kills=217.6 dmg=73366 hits=6.0 deaths=1.71 steals=0.00 bombs=3.93 caps=1.43 clears=0.04 pLives=0.96 cfg=[tail4/s1] 49.2s
+gen 80 mean=-301.5 best=31.5 kills=34.0 dmg=70990 hits=3.2 deaths=0.50 steals=0.04 bombs=1.82 caps=0.25 clears=0.00 pLives=3.96 cfg=[wave2/s1,boss8/s1] 29.1s
+gen 81 mean=-188.5 best=978.1 kills=159.4 dmg=69545 hits=5.5 deaths=1.61 steals=0.32 bombs=3.11 caps=7.71 clears=0.68 pLives=2.29 cfg=[tail3/s0] 50.4s
+gen 82 mean=-549.1 best=82.1 kills=11.2 dmg=32429 hits=4.1 deaths=0.43 steals=0.00 bombs=0.71 caps=0.00 clears=0.00 pLives=4.29 cfg=[wave1/s1,boss4/s2] 32.8s
+gen 83 mean=-1660.9 best=-1202.1 kills=231.9 dmg=58902 hits=10.0 deaths=3.11 steals=0.04 bombs=3.29 caps=1.82 clears=0.00 pLives=0.18 cfg=[tail6/s2] 23.2s
+gen 84 mean=-630.2 best=136.4 kills=53.5 dmg=66374 hits=3.1 deaths=0.82 steals=0.00 bombs=1.79 caps=0.21 clears=0.00 pLives=4.04 cfg=[wave4/s1,boss8/s1] 23.5s
+gen 85 mean=-1426.6 best=545.0 kills=233.4 dmg=82664 hits=7.2 deaths=2.14 steals=0.07 bombs=3.00 caps=1.82 clears=0.14 pLives=0.46 cfg=[tail5/s1] 42.1s
+  eval center fitness=-2395.8 [k74 dmg13611 hit0 d0 pLives3 bossHp0.00 bombs2 caps0] [k0 dmg32892 hit2 d0 pLives2 bossHp0.39 bombs0 caps0] [k0 dmg64371 hit3 d1 pLives1 bossHp0.52 bombs0 caps0] [k230 dmg72828 hit10 d3 pLives0 bossHp0.83 bombs3 caps1]
+gen 86 mean=-1250.7 best=-772.7 kills=50.6 dmg=51834 hits=8.0 deaths=2.25 steals=0.25 bombs=0.96 caps=0.61 clears=0.00 pLives=2.25 cfg=[wave8/s1,boss7/s1] 25.4s
+gen 87 mean=-1420.1 best=-1069.2 kills=228.4 dmg=31924 hits=11.8 deaths=3.75 steals=0.29 bombs=2.75 caps=2.36 clears=0.00 pLives=0.18 cfg=[tail8/s1] 22.0s
+gen 88 mean=-764.2 best=-242.7 kills=30.2 dmg=32706 hits=2.1 deaths=0.39 steals=0.00 bombs=1.43 caps=0.11 clears=0.00 pLives=4.00 cfg=[wave2/s1,boss4/s1] 23.1s
+gen 89 mean=-1628.7 best=-721.7 kills=247.3 dmg=63338 hits=8.3 deaths=2.57 steals=0.04 bombs=3.21 caps=1.54 clears=0.00 pLives=0.39 cfg=[tail5/s1] 34.0s
+gen 90 mean=-748.0 best=-150.4 kills=13.3 dmg=31911 hits=5.2 deaths=0.82 steals=0.00 bombs=0.64 caps=0.00 clears=0.00 pLives=4.04 cfg=[wave1/s1,boss3/s0] 33.9s
+gen 91 mean=-1321.8 best=-578.3 kills=263.9 dmg=40799 hits=11.8 deaths=3.71 steals=0.39 bombs=3.21 caps=2.07 clears=0.00 pLives=0.32 cfg=[tail8/s1] 25.6s
+gen 92 mean=-180.3 best=151.7 kills=111.3 dmg=32262 hits=1.8 deaths=0.11 steals=0.04 bombs=2.07 caps=0.96 clears=0.00 pLives=3.93 cfg=[wave9/s0,boss1/s0] 31.2s
+gen 93 mean=-1215.8 best=-543.4 kills=421.6 dmg=90769 hits=8.9 deaths=2.71 steals=0.18 bombs=5.14 caps=3.71 clears=0.00 pLives=0.25 cfg=[tail7/s1] 49.5s
+gen 94 mean=-1141.4 best=-646.2 kills=27.8 dmg=58026 hits=7.0 deaths=1.57 steals=0.04 bombs=1.00 caps=0.07 clears=0.00 pLives=3.89 cfg=[wave4/s1,boss9/s2] 18.7s
+gen 95 mean=-471.9 best=899.6 kills=170.9 dmg=61803 hits=4.1 deaths=1.07 steals=0.00 bombs=3.18 caps=1.25 clears=0.04 pLives=1.25 cfg=[tail3/s1] 31.2s
+  eval center fitness=-2622.3 [k66 dmg7646 hit4 d1 pLives3 bossHp0.00 bombs1 caps0] [k0 dmg30936 hit4 d1 pLives1 bossHp0.49 bombs0 caps0] [k0 dmg75267 hit2 d0 pLives1 bossHp0.58 bombs0 caps0] [k335 dmg74961 hit9 d3 pLives1 bossHp0.60 bombs6 caps3]
+gen 96 mean=-449.0 best=-91.6 kills=14.1 dmg=29345 hits=2.1 deaths=0.43 steals=0.00 bombs=1.93 caps=0.00 clears=0.00 pLives=4.29 cfg=[wave0/s1,boss2/s1] 21.1s
+gen 97 mean=400.8 best=550.6 kills=43.8 dmg=29300 hits=0.8 deaths=0.11 steals=0.00 bombs=2.36 caps=0.00 clears=1.00 pLives=2.57 cfg=[tail0/s2] 25.9s
+gen 98 mean=-299.1 best=239.6 kills=58.1 dmg=34431 hits=2.9 deaths=0.29 steals=0.00 bombs=2.54 caps=0.43 clears=0.00 pLives=4.18 cfg=[wave5/s1,boss2/s1] 24.8s
+gen 99 mean=315.6 best=881.2 kills=78.6 dmg=40264 hits=2.9 deaths=0.64 steals=0.00 bombs=2.86 caps=0.00 clears=1.00 pLives=2.93 cfg=[tail1/s1] 32.7s
+gen 100 mean=-858.1 best=-532.4 kills=39.3 dmg=66244 hits=3.7 deaths=0.93 steals=0.00 bombs=2.04 caps=0.07 clears=0.00 pLives=4.00 cfg=[wave3/s1,boss9/s1] 26.4s
+gen 101 mean=-1117.3 best=-88.9 kills=280.3 dmg=80256 hits=8.7 deaths=2.61 steals=0.11 bombs=5.68 caps=1.82 clears=0.00 pLives=0.68 cfg=[tail5/s1] 40.6s
+gen 102 mean=-441.9 best=-159.5 kills=12.6 dmg=69186 hits=2.5 deaths=0.54 steals=0.00 bombs=1.68 caps=0.00 clears=0.00 pLives=4.00 cfg=[wave0/s1,boss8/s1] 21.0s
+gen 103 mean=-557.0 best=274.2 kills=169.4 dmg=66869 hits=3.9 deaths=1.04 steals=0.39 bombs=3.93 caps=6.96 clears=0.00 pLives=1.32 cfg=[tail3/s0] 33.5s
+gen 104 mean=-524.3 best=-39.2 kills=84.4 dmg=76775 hits=3.2 deaths=0.68 steals=0.04 bombs=3.64 caps=0.71 clears=0.00 pLives=3.89 cfg=[wave9/s0,boss8/s1] 30.5s
+gen 105 mean=-465.4 best=626.6 kills=170.2 dmg=65578 hits=3.5 deaths=0.89 steals=0.00 bombs=3.36 caps=0.82 clears=0.14 pLives=1.29 cfg=[tail3/s1] 49.1s
+  eval center fitness=-2998.7 [k85 dmg6235 hit0 d0 pLives3 bossHp0.00 bombs3 caps0] [k0 dmg45603 hit2 d0 pLives1 bossHp0.30 bombs3 caps0] [k0 dmg76484 hit5 d1 pLives1 bossHp0.62 bombs0 caps0] [k316 dmg99410 hit7 d2 pLives0 bossHp0.25 bombs5 caps2]
+gen 106 mean=-844.3 best=-612.5 kills=15.1 dmg=65996 hits=3.4 deaths=0.89 steals=0.00 bombs=2.07 caps=0.00 clears=0.00 pLives=4.00 cfg=[wave0/s1,boss9/s1] 18.2s
+gen 107 mean=338.2 best=842.9 kills=119.8 dmg=50563 hits=3.3 deaths=0.71 steals=0.04 bombs=3.68 caps=0.86 clears=0.96 pLives=2.82 cfg=[tail2/s1] 25.8s
+gen 108 mean=-361.3 best=311.1 kills=102.5 dmg=59969 hits=2.8 deaths=0.32 steals=0.00 bombs=4.86 caps=0.32 clears=0.00 pLives=3.82 cfg=[wave8/s1,boss5/s2] 28.6s
+gen 109 mean=-1746.8 best=-1505.4 kills=276.3 dmg=75399 hits=8.6 deaths=2.61 steals=0.18 bombs=7.21 caps=2.57 clears=0.00 pLives=0.07 cfg=[tail6/s2] 25.4s
+gen 110 mean=-873.1 best=-416.6 kills=54.0 dmg=64257 hits=6.1 deaths=1.39 steals=0.00 bombs=4.39 caps=0.14 clears=0.00 pLives=3.07 cfg=[wave5/s1,boss6/s1] 23.9s
+gen 111 mean=389.3 best=852.6 kills=126.4 dmg=50167 hits=3.5 deaths=0.86 steals=0.04 bombs=3.93 caps=0.54 clears=1.00 pLives=2.93 cfg=[tail2/s1] 32.3s

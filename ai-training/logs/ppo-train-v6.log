@@ -1,0 +1,8 @@
+resumed PPO iter 190 totalSteps 3829462
+iter 190 steps=3848457 eps=21 epRet=-411 kills=62 dmg=30749 deaths=1.14 bombs=4.24 caps=0.43 clears=0.14 pLives=1.10 polL=-0.006 valL=2.16 ent=1.96 kl=0.0173 clip=10.1% std=0.28,0.25,0.35,0.42,0.36,0.40 47.8s
+iter 191 steps=3867715 eps=25 epRet=-455 kills=55 dmg=24548 deaths=1.24 bombs=3.44 caps=0.64 clears=0.04 pLives=0.80 polL=-0.011 valL=2.76 ent=1.97 kl=0.0110 clip=7.0% std=0.28,0.25,0.35,0.42,0.36,0.40 44.0s
+iter 192 steps=3887057 eps=22 epRet=-426 kills=60 dmg=22044 deaths=1.09 bombs=3.09 caps=0.68 clears=0.09 pLives=0.91 polL=-0.007 valL=1.85 ent=1.81 kl=0.0077 clip=6.2% std=0.28,0.25,0.35,0.42,0.36,0.40 40.2s
+iter 193 steps=3906265 eps=22 epRet=-462 kills=77 dmg=32511 deaths=1.36 bombs=4.59 caps=1.14 clears=0.05 pLives=0.82 polL=-0.010 valL=1.93 ent=1.97 kl=0.0056 clip=6.4% std=0.28,0.25,0.35,0.42,0.36,0.40 46.7s
+iter 194 steps=3924409 eps=22 epRet=-460 kills=89 dmg=27670 deaths=1.36 bombs=4.14 caps=0.82 clears=0.05 pLives=1.00 polL=-0.009 valL=1.63 ent=1.85 kl=0.0073 clip=6.4% std=0.28,0.25,0.35,0.42,0.36,0.39 38.6s
+iter 195 steps=3944452 eps=20 epRet=-415 kills=94 dmg=31686 deaths=1.50 bombs=5.05 caps=1.30 clears=0.10 pLives=1.20 polL=-0.012 valL=1.30 ent=1.85 kl=0.0079 clip=5.9% std=0.28,0.25,0.35,0.42,0.36,0.39 53.5s
+iter 196 steps=3962628 eps=21 epRet=-596 kills=85 dmg=34216 deaths=1.62 bombs=5.19 caps=1.38 clears=0.05 pLives=0.76 polL=-0.009 valL=1.78 ent=1.84 kl=0.0075 clip=6.0% std=0.28,0.25,0.35,0.42,0.36,0.39 53.9s
